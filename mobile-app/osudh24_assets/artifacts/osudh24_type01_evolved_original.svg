@@ -1,0 +1,25 @@
+<svg viewBox="0 0 380 245" xmlns="http://www.w3.org/2000/svg">
+          <!-- Clean minimalist phone frame -->
+          <rect x="148" y="18" width="84" height="122" rx="16" fill="none" stroke="#2255a6" stroke-width="10"/>
+          <line x1="178" y1="33" x2="202" y2="33" stroke="#2255a6" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Clean emerald medical cross centered inside phone -->
+          <rect x="181" y="51" width="18" height="44" rx="4.5" fill="#0f8d45"/>
+          <rect x="168" y="64" width="44" height="18" rx="4.5" fill="#0f8d45"/>
+          <!-- Crisp capsule pill nestled cleanly with white cutout halo -->
+          <g transform="translate(216,105) rotate(-35)">
+            <rect x="-32" y="-17" width="64" height="34" rx="17" fill="#ffffff"/>
+            <rect x="-26" y="-12" width="52" height="24" rx="12" fill="none" stroke="#0f8d45" stroke-width="4.5"/>
+            <path d="M 0 -12 L 14 -12 A 12 12 0 0 1 14 12 L 0 12 Z" fill="#0f8d45"/>
+          </g>
+          <!-- Single clean smooth caring hand cradle (replaces jagged hand & removes speed bars) -->
+          <path d="M 124 127 C 139 156, 171 167, 206 160 C 231 155, 249 142, 258 124 C 245 129, 233 141, 210 145 C 192 148, 175 144, 164 139 C 178 136, 194 136, 205 134 C 188 125, 162 130, 146 136 C 136 140, 130 133, 124 127 Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M 126 128 C 140 156, 171 166, 205 159 C 230 154, 248 141, 257 125 C 245 129, 232 141, 210 145 C 193 148, 177 144, 166 140 C 179 137, 194 137, 204 135 C 188 126, 164 131, 147 137 C 137 140, 132 134, 126 128 Z" fill="#2255a6"/>
+          <!-- Refined Osudh24 Wordmark with crisp Clock-O -->
+          <g transform="translate(76, 178)">
+            <circle cx="24" cy="27" r="19" fill="none" stroke="#2255a6" stroke-width="7.2"/>
+            <line x1="24" y1="27" x2="24" y2="15" stroke="#2255a6" stroke-width="4.2" stroke-linecap="round"/>
+            <line x1="24" y1="27" x2="34" y2="27" stroke="#0f8d45" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="24" cy="27" r="2.8" fill="#2255a6"/>
+            <text x="51" y="45" font-family="'Liberation Sans', system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-1.6" fill="#2255a6">sudh<tspan fill="#0f8d45">24</tspan></text>
+          </g>
+        </svg>

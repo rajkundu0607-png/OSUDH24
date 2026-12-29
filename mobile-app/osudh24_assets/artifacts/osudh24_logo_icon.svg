@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="Osudh24 Icon">
+  <rect x="6" y="10" width="82" height="82" rx="22" fill="#2255a6"/>
+  <circle cx="43" cy="55" r="20.5" fill="none" stroke="#ffffff" stroke-width="8.5"/>
+  <line x1="43" y1="55" x2="43" y2="42" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <line x1="43" y1="55" x2="54" y2="55" stroke="#86efac" stroke-width="4.8" stroke-linecap="round"/>
+  <circle cx="76" cy="24" r="15" fill="#0f8d45" stroke="#ffffff" stroke-width="4"/>
+  <rect x="73" y="16.5" width="6" height="15" rx="1.8" fill="#ffffff"/>
+  <rect x="68.5" y="21" width="15" height="6" rx="1.8" fill="#ffffff"/>
+</svg>

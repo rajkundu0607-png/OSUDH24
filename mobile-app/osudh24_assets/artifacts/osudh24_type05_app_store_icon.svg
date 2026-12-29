@@ -1,0 +1,24 @@
+<svg viewBox="0 0 380 245" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="osGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2a67c7"/>
+              <stop offset="100%" stop-color="#143a78"/>
+            </linearGradient>
+            <filter id="softSh" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#133163" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+          <!-- Premium rounded squircle icon -->
+          <g transform="translate(120, 18)" filter="url(#softSh)">
+            <rect x="0" y="0" width="140" height="140" rx="34" fill="url(#osGrad)"/>
+            <!-- Subtle whisper inner shine arc -->
+            <path d="M 34 0 L 106 0 A 34 34 0 0 1 140 34 L 140 48 C 96 68, 44 68, 0 48 L 0 34 A 34 34 0 0 1 34 0 Z" fill="#ffffff" opacity="0.08"/>
+            <!-- Iconic crisp white shield/cross + emerald pill dot -->
+            <rect x="52" y="28" width="36" height="84" rx="11" fill="#ffffff"/>
+            <rect x="28" y="52" width="84" height="36" rx="11" fill="#ffffff"/>
+            <!-- Clean emerald horizontal heartbeat capsule cutting center -->
+            <rect x="44" y="61" width="52" height="18" rx="9" fill="#0f8d45"/>
+            <path d="M 52 70 L 61 70 L 65 64 L 70 76 L 75 66 L 79 70 L 88 70" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text x="190" y="216" text-anchor="middle" font-family="'Liberation Sans', system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.6" fill="#2255a6">Osudh<tspan fill="#0f8d45">24</tspan></text>
+        </svg>

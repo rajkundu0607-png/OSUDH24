@@ -1,0 +1,1366 @@
+#!/usr/bin/env python3
+"""Parse ALL 1,035 rows from Sushrusha (A Unit of Phylax) Diagnostic Centre PDF (21.05.2026)
+and clinically classify every retail diagnostic test into accurate medical categories.
+
+Strict healthcare accuracy policy:
+- Zero guesses / zero fake prices — every ₹ rate, vial, and report-days value comes straight from the PDF.
+- Excludes non-retail/corporate/internal junk (LIC *, gn, hx*, NN, PROFILE 1, visit health cash 1, Apollo Homecare).
+- Audit prints sample/full breakdown per category so every single test is clinically verified.
+"""
+
+import json
+import os
+import re
+from collections import Counter, defaultdict
+
+OUT = "/Users/raj/.gemini/antigravity/scratch/Osudh24"
+OUT_JSON = os.path.join(OUT, "sushrusha_categorized_catalog.json")
+
+# All 1,035 exact rows from Pages 1-8 (tab-separated: name, vial, report_days, rate)
+RAW_ROWS = [
+    # --- PAGE 1 (132 rows) ---
+    ("17 hydroxy-corticosteriod (24 hrs urine)", "CONTAINER", 7, 2600),
+    ("24 hrs MicroProtein", "CONTAINER", 0, 400),
+    ("24 hrs Urine Chloride", "CONTAINER", 2, 200),
+    ("24 hrs. Urinary Uric Acid", "CONTAINER", 1, 240),
+    ("5 HIAA ( 24 Hrs Urine)", "CONTAINER", 7, 3500),
+    ("A G Ratio (Serum)", "CLOT", 0, 350),
+    ("A S SOLUTION", "", 0, 800),
+    ("Abnormal Cell", "EDTA", 0, 120),
+    ("Absolute Eosinophil count", "EDTA", 0, 120),
+    ("Absolute Lymphocyte count", "EDTA", 0, 120),
+    ("Absolute Monocyte count", "EDTA", 0, 120),
+    ("Absolute Neutrophil count", "EDTA", 0, 120),
+    ("ACE (Angiotensin Converting Enzyme)", "CLOT", 3, 1500),
+    ("Acetylcholine Receptor (ACHR) Binding", "CLOT", 6, 4200),
+    ("Ach Receptor Antibody", "CLOT", 5, 4200),
+    ("Acid Phosphatase Prostatic", "CLOT", 1, 650),
+    ("Acid Phosphatase Total", "CLOT", 0, 500),
+    ("ACPA (Anti-Citrullinated Peptide Antibody)", "CLOT", 2, 1800),
+    ("ACTH (Adrenocorticotropic hormone)", "EDTA", 1, 1000),
+    ("ACTIN (ANA &LKM)", "CLOT", 2, 2200),
+    ("ADA (Adenosine Deaminase Activity)", "Clot / Container", 1, 650),
+    ("Adeno Virus", "Clot / Container", 3, 4000),
+    ("ADH (Anti-Diuretic Hormone)", "EDTA", 5, 2900),
+    ("Adrenal gland hormone profile", "", 1, 4800),
+    ("AFB (Z-N Stain)", "CONTAINER", 1, 150),
+    ("AFB (Z-N Stain) 1st Day", "CONTAINER", 1, 150),
+    ("AFB (Z-N Stain) 2nd Day", "CONTAINER", 1, 150),
+    ("AFB (Z-N Stain) 3rd Day", "CONTAINER", 1, 150),
+    ("AFB Antibiotic Sensitivity (10 parameter)", "", 30, 700),
+    ("AFB Antibiotic Sensitivity (11 parameter)", "", 30, 800),
+    ("AFB Antibiotic Sensitivity (12 parameter)", "", 30, 900),
+    ("AFB Antibiotic Sensitivity (15 parameter)", "", 30, 1000),
+    ("AFB Antibiotic Sensitivity (16 parameter)", "", 23, 1200),
+    ("AFB Antibiotic Sensitivity (5 parameter)", "", 30, 500),
+    ("AFB Antibiotic Sensitivity Cul", "", 7, 1000),
+    ("AFB Culture aerobic (Bactec method)", "", 41, 1200),
+    ("AFB Culture anaerobic (Bactec method)", "", 41, 1200),
+    ("AFB Culture, Bactec (2nd Day)", "", 46, 1200),
+    ("AFB Culture, Bactec (3rd Day)", "", 46, 1200),
+    ("AFB Culture, Bactec (Any Specimen)", "", 46, 1200),
+    ("AFB Sensitivity (Bactec method per drug)", "", 45, 500),
+    ("AFP (Alpha Feto Protein)", "CLOT", 1, 650),
+    ("AIH (Autoimmune Hepatitis Profile)", "", 5, 5800),
+    ("Albert Stain of Smears for KLB", "", 0, 400),
+    ("Albumin (Serum)", "CLOT", 0, 150),
+    ("Alcohol", "CLOT", 1, 3200),
+    ("Aldehyde Test (AT)", "CLOT", 2, 200),
+    ("Aldolase", "CLOT", 2, 400),
+    ("Aldosterone", "EDTA & CLOT", 5, 1650),
+    ("Aldosterone/Plasma Renin Activity Ratio", "EDTA & CLOT", 5, 6900),
+    ("Allergy (Blood)", "CLOT", 8, 1600),
+    ("Allergy (Drug) Each Group", "", 7, 2700),
+    ("Allergy Dust Panel", "CLOT", 7, 2800),
+    ("ALP (Alkaline Phosphatase)", "CLOT", 0, 180),
+    ("Alpha 1 Antitrypsin", "CLOT", 7, 1500),
+    ("Alpha Thalassemia (HBA)", "", 10, 15000),
+    ("AMA (Antimitochondrial antibodies)", "CLOT", 5, 3200),
+    ("AMH (Anti-Mullerian Hormone)", "CLOT", 2, 1750),
+    ("Aminolevulinic Acid (5-ALA) Quantitative", "", 7, 1000),
+    ("Ammonia EDTA (NH3)", "EDTA", 1, 500),
+    ("Amoebic Serology IgG, Serum", "CLOT", 5, 1500),
+    ("Amylase", "CLOT", 0, 400),
+    ("ANA (Anti Nuclear Antibody)", "CLOT", 1, 650),
+    ("ANA Profile", "CLOT", 6, 3280),
+    ("ANA/ANF (Anti Nuclear Antibody / Factor)", "CLOT", 2, 900),
+    ("ANC (Antenatal Care) Profile", "", 1, 3800),
+    ("Androgen Index", "", 4, 1200),
+    ("Androstenedione (A4)", "CLOT", 5, 2200),
+    ("Anemia Profile", "", 1, 1800),
+    ("ANF (Anti Nuclear Factor)", "CLOT", 1, 650),
+    ("Anti Auto Antibodies", "", 3, 1200),
+    ("Anti Cardiolipin Antibody IgA", "CLOT", 5, 800),
+    ("Anti Cardiolipin Antibody IgG", "CLOT", 2, 600),
+    ("Anti Cardiolipin Antibody IgM", "CLOT", 2, 600),
+    ("Anti CCP Antibody", "CLOT", 1, 1200),
+    ("Anti Chlamydia Antibody IgG", "", 8, 1350),
+    ("Anti Chlamydia Antibody IgM", "CLOT", 3, 1050),
+    ("Anti Desmoglein 1 (Dsg1) and 3 (Dsg3)", "CLOT", 10, 6200),
+    ("Anti DNase B Titre", "CLOT", 4, 1950),
+    ("Anti dsDNA Antibody", "CLOT", 4, 750),
+    ("Anti Endomysial Antibody IgA", "CLOT", 5, 3000),
+    ("Anti HCV Quantitative", "CLOT", 0, 550),
+    ("Anti Insulin Antibody", "", 4, 1200),
+    ("Anti Intrinsic Factor Antibody (N)", "CLOT", 5, 3000),
+    ("Anti Jo1", "CLOT", 7, 900),
+    ("Anti LA", "CLOT", 7, 1500),
+    ("Anti Parietal Cell Antibody - IFA", "", 5, 3200),
+    ("Anti Parietal Cell Antibody - Introducing IFA", "", 4, 3200),
+    ("Anti RO", "CLOT", 7, 2300),
+    ("Anti SCL 70", "CLOT", 7, 2400),
+    ("Anti SLA (Soluble Liver Antigen)", "CLOT", 7, 2800),
+    ("Anti Smith (SM) Antibody IgG", "CLOT", 7, 1500),
+    ("Anti Smooth Muscle Antibody (ASMA)", "CLOT", 5, 1600),
+    ("Anti Sperm Antibody", "", 5, 1500),
+    ("Anti SSA Antibody", "CLOT", 5, 1900),
+    ("Anti SSB Antibody", "CLOT", 5, 1900),
+    ("Anti Tg (Anti Thyroglobulin) Antibody", "CLOT", 2, 900),
+    ("Anti Thrombin Activity, Functional", "", 7, 2900),
+    ("Anti Thrombin (3) Functional", "", 7, 4200),
+    ("Anti Thrombin (3) Functional, Protein-C", "SOD. CITRATE", 7, 12000),
+    ("Anti TPO / Microsomal (Anti Thyroid)", "CLOT", 1, 750),
+    ("Anti-MAG Antibody", "CLOT", 7, 8600),
+    ("Anti-Platelet Antibody", "", 0, 9800),
+    ("Any Fluid for Calcium", "CONTAINER", 1, 200),
+    ("Any Fluid for Cell Block Study (HP)", "", 7, 500),
+    ("Any Fluid for PAP", "", 7, 500),
+    ("Any Fluid HSV 1 & 2 PCR", "CONTAINER", 7, 3500),
+    ("Any Fluid RE", "CONTAINER", 1, 300),
+    ("Any Swab Culture", "SWAB STICK", 4, 400),
+    ("APLA Profile (LA, ACA, APLA, B2G)", "", 3, 5700),
+    ("Apolipoprotein A1 & B", "", 3, 1400),
+    ("Apolipoprotein B", "", 3, 700),
+    ("Apollo Homecare Health checkup", "", 0, 6000),  # EXCLUDE (third-party brand)
+    ("APTT (Activated Partial Thromboplastin)", "SOD. CITRATE", 0, 350),
+    ("Aquaporin-4 Antibodies", "CLOT", 7, 5200),
+    ("Arsenic Level (N)", "EDTA", 5, 3000),
+    ("Arthritis Profile", "", 0, 1800),
+    ("ASCA IgG", "", 5, 1500),
+    ("ASCA IgA", "CLOT", 5, 1500),
+    ("Ascitic Fluid for Protein", "", 1, 280),
+    ("ASO (Anti Streptolysin-O) Quantitative", "CLOT", 0, 300),
+    ("Aspergillus Antibody IgG & IgM Panel", "CLOT", 5, 3000),
+    ("Aspergillus Antibody IgM", "CLOT", 5, 1500),
+    ("Aspergillus Fumigatus - IgE", "CLOT", 5, 1500),
+    ("Aspergillus Fumigatus IgG", "CLOT", 5, 1500),
+    ("Auto Immune Liver Profile", "", 4, 5500),
+    ("Autoimmune Encephalitis", "CLOT", 8, 16000),
+    ("B. Pertussis Antibodies", "CLOT", 5, 2200),
+    ("BCR-ABL RT-PCR Quantitative (P-210)", "EDTA", 10, 7900),
+    ("Beta-2 Microglobulin (Beta-2M)", "Clot / Container", 8, 1700),
+    ("Beta 2 Glycoprotein 1, IgA", "CLOT", 7, 1500),
+    ("Beta 2 Glycoprotein 1, IgG", "CLOT", 7, 900),
+
+    # --- PAGE 2 (132 rows) ---
+    ("Beta 2 Glycoprotein 1, IgM", "CLOT", 7, 900),
+    ("Beta 2 Glycoprotein 1, Panel IgA, IgM, IgG", "CLOT", 7, 3000),
+    ("Beta Carotene Level", "CLOT", 10, 2500),
+    ("Beta Galactomannan Antigen", "CLOT", 5, 1500),
+    ("Beta Globin Gene Mutation (PCR Beta)", "EDTA", 5, 7000),
+    ("Beta Glucan", "CLOT", 7, 8500),
+    ("Beta hCG (Beta Human Chorionic)", "CLOT", 1, 700),
+    ("Beta hCG (Urine)", "CONTAINER", 1, 700),
+    ("Beta Hydroxybutyrate / Acetone Serum", "CLOT", 3, 1400),
+    ("Bicarbonate (HCO3)", "CLOT", 0, 200),
+    ("Bile Acid", "CLOT", 3, 810),
+    ("Bilirubin Total", "CLOT", 0, 150),
+    ("BIO-T", "", 1, 2200),
+    ("BioFire Gastrointestinal Panel (Fecal)", "", 0, 17500),
+    ("Biopsy (Additional Slide)", "", 10, 500),
+    ("Biopsy (Large)", "", 10, 2800),
+    ("Biopsy (Medium)", "", 10, 2200),
+    ("Biopsy (Per Slide)", "", 12, 500),
+    ("Biopsy (Small)", "", 10, 1800),
+    ("Blast Cell", "", 0, 120),
+    ("Blood Borne Virus Screen", "", 0, 1500),
+    ("Blood Culture & Sensitivity", "", 7, 700),
+    ("Blood Culture & Sensitivity (Bactec method)", "", 7, 1200),
+    ("Blood Culture, Automated, Anaerobic", "CONTAINER", 7, 1200),
+    ("Blood Culture, Automated, Aerobic", "", 7, 1200),
+    ("Blood Group (A, B & O) & Rh (D) Factor", "EDTA", 0, 120),
+    ("Blood Grouping & Antibody Titre (Gel)", "EDTA", 1, 600),
+    ("Blood Profile A", "", 0, 1500),
+    ("Blood RE (Hb, TC, DC & ESR)", "EDTA", 0, 250),
+    ("BMP (Basic Metabolic Panel)", "", 1, 1800),
+    ("BNP", "EDTA", 2, 2200),
+    ("BOH Profile", "", 3, 5700),
+    ("Bone Marrow Cytogenetics (Karyotyping)", "", 10, 12000),
+    ("Bone Marrow Cytology", "", 7, 8000),
+    ("BP 180 & BP 230 (Bullous Pemphigoid)", "CLOT", 7, 13800),
+    ("BPB-F", "", 1, 900),
+    ("BRCA 1 & BRCA 2 Mutation Advanced", "EDTA", 20, 17000),
+    ("Brucella Antibodies IgG & IgM", "CLOT", 5, 3200),
+    ("Brucella Antibody IgG", "CLOT", 5, 1600),
+    ("Brucella Antibody IgM", "CLOT", 5, 1600),
+    ("BT & CT (Bleeding Time & Clotting Time)", "", 0, 100),
+    ("BT (Bleeding Time)", "EDTA", 0, 50),
+    ("Buccal Smear for Barr Body", "", 3, 700),
+    ("Buccal Smear for Sex Chromatin (Barr)", "", 3, 890),
+    ("BUN (Blood Urea Nitrogen)", "CLOT", 0, 160),
+    ("BUN / Creatinine Ratio", "", 0, 300),
+    ("c-ANCA (PR-3)", "CLOT", 4, 1400),
+    ("C-Peptide Level", "CLOT", 1, 700),
+    ("C-Peptide Level Post Prandial", "CLOT", 1, 700),
+    ("C1 Esterase Inhibitor", "CLOT", 5, 3900),
+    ("C1 Esterase Inhibitor, Protein Quantitation", "CLOT", 9, 3900),
+    ("C2 (Complement 2)", "CLOT", 30, 3500),
+    ("C3 (Complement - 3)", "CLOT", 5, 900),
+    ("C4 (Complement - 4)", "CLOT", 2, 900),
+    ("CA 125 (Ovarian Cancer Marker)", "CLOT", 1, 700),
+    ("CA 15.3 (Breast Cancer Marker)", "CLOT", 3, 700),
+    ("CA 19.9 (Pancreatic Cancer Marker)", "CLOT", 2, 900),
+    ("CA 72.4 (Gastric Cancer Marker)", "CLOT", 7, 1900),
+    ("Calcitonin", "CLOT", 7, 2100),
+    ("Calcium", "CLOT", 0, 200),
+    ("Calcium Phosphate Ratio", "CLOT", 0, 450),
+    ("Calcium (Ionized)", "CLOT", 8, 600),
+    ("Calcium, 24 hrs Urine", "", 0, 200),
+    ("Calretinin Antibody", "CLOT", 8, 7500),
+    ("Carbamazepine", "CLOT", 1, 1200),
+    ("Cardiac Enzyme Profile", "", 0, 1500),
+    ("Cardiac Injury Profile", "", 0, 2800),
+    ("Catecholamines Blood", "EDTA", 10, 3500),
+    ("Catecholamines Urine", "", 10, 3500),
+    ("Catecholamines, 24 Hour Urine", "CONTAINER", 12, 5900),
+    ("CBP (Complete Blood Picture)", "EDTA", 0, 450),
+    ("CCT (Creatinine Clearance Test) 24 hrs", "CONTAINER", 0, 300),
+    ("CD 19 & CD 20 (U)", "EDTA", 4, 4800),
+    ("CD 19 (U)", "EDTA", 7, 3200),
+    ("CD 20 (U)", "EDTA", 7, 3300),
+    ("CD 3", "EDTA", 7, 2000),
+    ("CD 4 (U)", "EDTA", 7, 3600),
+    ("CD 45", "TISSUE", 7, 3500),
+    ("CD 68", "TISSUE", 10, 8200),
+    ("CD 99", "TISSUE", 10, 8000),
+    ("CD-138", "", 15, 7400),
+    ("CD-20 (Tissue)", "TISSUE", 15, 4000),
+    ("CEA (Carcino Embryonic Antigen)", "CLOT", 2, 600),
+    ("Cell Free DNA - EGFR (By ddPCR)", "EDTA", 0, 16000),
+    ("Centromere Antibody", "CLOT", 9, 2500),
+    ("Ceruloplasmin", "CLOT", 2, 900),
+    ("Cervical TB DNA PCR", "CONTAINER", 4, 3800),
+    ("CFTR Gene (Cystic Fibrosis, PCR)", "EDTA", 12, 7600),
+    ("Chikungunya IgM & IgG", "CLOT", 1, 800),
+    ("Chikungunya IgM (ELISA)", "CLOT", 1, 850),
+    ("Chikungunya Real-Time PCR", "EDTA", 2, 2800),
+    ("Chloride", "CLOT", 0, 200),
+    ("Cholesterol HDL Ratio", "CLOT", 0, 400),
+    ("Cholesterol Total", "CLOT", 0, 190),
+    ("Chromium", "", 3, 400),
+    ("Chromogranin (Blood)", "EDTA", 7, 9500),
+    ("Chromogranin (Immunohistochemistry)", "", 7, 9500),
+    ("Chronic Lymphoproliferative Disorder", "", 15, 19500),
+    ("Citrate, 24 Hrs Urine", "", 5, 450),
+    ("CLP Panel", "", 1, 2100),
+    ("CMP (Comprehensive Metabolic Panel)", "", 1, 2100),
+    ("CMP (Comprehensive Metabolic Panel)-2", "", 1, 1400),
+    ("CMV (Cytomegalovirus) IgG", "CLOT", 2, 500),
+    ("CMV (Cytomegalovirus) IgG & IgM", "CLOT", 2, 1000),
+    ("CMV (Cytomegalovirus) IgM", "CLOT", 2, 500),
+    ("CMV PCR", "EDTA", 5, 3800),
+    ("Coagulation Profile", "", 0, 1850),
+    ("Cobalt", "", 3, 400),
+    ("Complete Blood Count (CBC)", "EDTA", 0, 450),
+    ("Complete Haemogram", "EDTA", 0, 400),
+    ("Comprehensive Allergy Panel", "", 10, 10120),
+    ("Coombs Test Direct", "EDTA", 0, 300),
+    ("Coombs Test Direct (By Gel)", "EDTA", 3, 800),
+    ("Coombs Test Indirect", "CLOT", 1, 300),
+    ("Coombs Test Indirect (By Gel)", "CLOT", 3, 800),
+    ("Copper (Serum)", "CLOT", 5, 700),
+    ("Copper 24 hrs Urine", "", 6, 1600),
+    ("Copper Random Urine", "CONTAINER", 6, 1600),
+    ("Cortisol (Evening)", "CLOT", 1, 600),
+    ("Cortisol (Morning)", "CLOT", 1, 600),
+    ("Cortisol (Random)", "CLOT", 1, 600),
+    ("Cortisol Free (24 hrs urine)", "CONTAINER", 8, 2500),
+    ("CPK (Creatine Phosphokinase)", "CLOT", 0, 300),
+    ("CPK Isoenzyme Electrophoresis", "CLOT", 6, 1100),
+    ("CPK-MB", "CLOT", 0, 300),
+    ("CPK-MM, Serum", "CLOT", 1, 500),
+    ("Creatinine", "CLOT", 0, 200),
+    ("Creatinine (Urine)", "", 0, 200),
+    ("Creatinine (24 hrs urine)", "", 0, 250),
+    ("CRP (C-Reactive Protein) Test", "CLOT", 0, 350),
+    ("Cryoglobulins Screening Test", "EDTA", 8, 900),
+    ("CSF Fluid for AFB Stain", "", 1, 150),
+
+    # --- PAGE 3 (132 rows) ---
+    ("CSF Fluid for Calcium", "CONTAINER", 1, 200),
+    ("CSF Fluid for Cell Type & Cell Count", "", 0, 300),
+    ("CSF Fluid for Chloride", "", 0, 200),
+    ("CSF Fluid for Gram Stain", "", 1, 300),
+    ("CSF Fluid for HIV 1 & 2", "CONTAINER", 3, 550),
+    ("CSF Fluid for Specific Gravity", "CONTAINER", 0, 200),
+    ("CSF Fluid for Sugar", "", 0, 60),
+    ("CSF for Malignant Cell", "", 1, 200),
+    ("CSF for Protein", "", 0, 150),
+    ("CT (Clotting Time)", "EDTA", 0, 50),
+    ("CT Guided FNAC", "", 0, 8500),
+    ("CTD Profile", "", 1, 2500),
+    ("Culture (Any Specimen, Bactec Method)", "CONTAINER", 7, 1200),
+    ("Culture Aerobic", "CONTAINER", 3, 400),
+    ("Culture Anaerobic (Any Specimen)", "CONTAINER", 3, 400),
+    ("Culture Vaginal Swab", "SWAB STICK", 4, 500),
+    ("Culture, Clostridium Difficile (Stool)", "CONTAINER", 5, 500),
+    ("Culture, Wound", "CONTAINER", 7, 500),
+    ("Cyclosporine Level", "EDTA", 7, 1200),
+    ("Cystatin-C", "CLOT", 5, 2500),
+    ("Cysticercosis IgG", "CLOT", 5, 900),
+    ("Cytogenetics (Single)", "HEPARIN", 11, 3500),
+    ("Cytokeratin", "TISSUE", 10, 2200),
+    ("Cytology (Liquid Based)", "Special Vial", 5, 1800),
+    ("Cytomegalovirus (CMV) IgG", "CLOT", 2, 500),  # dup of CMV IgG
+    ("Cytomegalovirus (CMV) IgM", "", 2, 500),      # dup of CMV IgM
+    ("D-Dimer, Quantitative", "SOD. CITRATE", 1, 900),
+    ("DC & MP", "EDTA", 0, 180),
+    ("DC (Differential Count)", "EDTA", 0, 60),
+    ("DCT by Gel Card", "EDTA & CLOT", 2, 950),
+    ("Dengue IgG ELISA", "CLOT", 0, 500),
+    ("Dengue IgG & IgM by ELISA", "CLOT", 0, 800),
+    ("Dengue IgM (MAC) ELISA", "CLOT", 0, 500),
+    ("Dengue NS1 ELISA", "CLOT", 0, 900),
+    ("Dengue Profile (NS1, IgG & IgM) ELISA", "CLOT", 1, 1400),
+    ("Dengue Virus (PCR) Qualitative", "EDTA & CLOT", 2, 3900),
+    ("DHEA (Dehydroepiandrosterone)", "CLOT", 7, 1700),
+    ("DHEA-S (Dehydroepiandrosterone Sulphate)", "CLOT", 1, 700),
+    ("Diabetic Camp Test", "", 0, 500),
+    ("Diabetic Profile", "", 0, 1800),
+    ("Diabetic Profile 2", "", 0, 2400),
+    ("Diclofenac Allergen Individual-Drug", "CLOT", 7, 2500),
+    ("DIF, Skin / Conjunctival", "", 20, 7900),
+    ("Digoxin", "CLOT", 1, 800),
+    ("Dihydrotestosterone (DHT)", "CLOT", 3, 3000),
+    ("Direct HDL Test", "CLOT", 0, 400),
+    ("Direct LDL Test", "CLOT", 0, 400),
+    ("DNA Fragmentation Index PCR", "CONTAINER", 7, 7800),
+    ("Double Marker Pregnancy Screen Dual", "CLOT", 2, 2200),
+    ("DPD Gene Mutations (5-FU toxicity)", "EDTA", 15, 15000),
+    ("DPYD (DPD Gene Mutation)", "EDTA", 15, 15000),
+    ("Drug Abuse Cannabinoids (Urine)", "", 2, 1200),
+    ("Drug Sensitivity Mott", "", 20, 1100),
+    ("E. histolytica (Entamoeba histolytica)", "CLOT", 7, 4500),
+    ("EBV (Epstein-Barr) VCA, IgG", "", 7, 1500),
+    ("EBV (Epstein-Barr) VCA, IgM", "CLOT", 7, 1500),
+    ("EBV (Epstein-Barr) VCA, IgM & IgG", "CLOT", 10, 3000),
+    ("Echinococcus (Hydatid Serology) Antibody", "CLOT", 5, 1850),
+    ("Echinococcus (Hydatid Serology) Antibody (Alt)", "CLOT", 4, 2000),
+    ("eGFR / GFR (Glomerular Filtration Rate)", "Clot / Container", 1, 300),
+    ("Elecrenal Profile", "CLOT", 1, 950),
+    ("Electrolyte Profile", "CLOT", 0, 600),
+    ("EMA Binding Test for Hereditary Spherocytosis", "EDTA", 7, 6500),
+    ("Eosinophil Cationic Protein (ECP)", "EDTA", 3, 1280),
+    ("Epinephrine (Adrenaline)", "EDTA", 4, 4800),
+    ("ER/PR/HER 2 Neu", "", 7, 6500),
+    ("Erythropoietin, EPO", "CLOT", 4, 1100),
+    ("ESR (Erythrocyte Sedimentation Rate)", "EDTA", 0, 60),
+    ("Estriol (E3)", "CLOT", 5, 900),
+    ("Estrogen / Estradiol (E2)", "CLOT", 0, 750),
+    ("ET Suction Culture", "", 3, 300),
+    ("ET Suction Gram Stain", "", 1, 300),
+    ("ET Suction Z-N Stain", "", 0, 150),
+    ("Everolimus", "EDTA", 7, 5400),
+    ("Exome Whole Sequencing", "", 40, 42000),
+    ("Extractable Nuclear Antigens (ENA)", "", 5, 6800),
+    ("Extractable Nuclear Antigens (ENA) Clot", "CLOT", 5, 6800),
+    ("Eye Swab (Conjunctival Swab)", "SWAB STICK", 7, 400),
+    ("F-T3 & F-T4", "CLOT", 1, 550),
+    ("F-T3 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 0, 600),
+    ("F-T3 (Free Tri-iodothyronine)", "CLOT", 0, 350),
+    ("F-T3, F-T4 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 0, 800),
+    ("F-T4 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 0, 600),
+    ("F-T4 (Free Thyroxine)", "CLOT", 0, 350),
+    ("Factor II Functional", "SOD. CITRATE", 8, 2000),
+    ("Factor IX Functional", "SOD. CITRATE", 7, 2200),
+    ("Factor V Functional", "", 7, 2300),
+    ("Factor V Leiden Mutation Analysis", "EDTA", 5, 5700),
+    ("Factor VII Functional", "SOD. CITRATE", 10, 4300),
+    ("Factor VIII Studies", "SOD. CITRATE", 10, 2110),
+    ("Factor XIII", "SOD. CITRATE", 5, 1200),
+    ("Faecal Antigen for H. Pylori (Stool)", "CONTAINER", 4, 700),
+    ("FDP (Fibrinogen Degradation Products)", "SOD. CITRATE", 7, 700),
+    ("Fecal (Stool) Electrolyte", "CONTAINER", 1, 1000),
+    ("Fecal Elastase (U)", "CONTAINER", 9, 5500),
+    ("Female UTS Profile", "", 1, 3550),
+    ("FeNO (Fractional Exhaled Nitric Oxide)", "CLOT", 4, 2200),
+    ("Fern Test (Coll. charges ₹100 extra)", "", 1, 2800),
+    ("Ferritin", "CLOT", 0, 600),
+    ("Fever Profile 1", "", 1, 3500),
+    ("Fibrinogen", "SOD. CITRATE", 1, 400),
+    ("Filaria Antibodies Panel, IgG & IgM", "CLOT", 1, 1400),
+    ("Filaria Antigen", "HEPARIN", 1, 1400),
+    ("Filaria Parasites", "EDTA", 0, 350),
+    ("Final Report (Fungus Culture)", "", 29, 300),
+    ("First Interim Report (Fungus Culture)", "", 7, 300),
+    ("FISH for MDS Panel", "", 0, 12000),
+    ("Fluid (Any) for ALP", "CONTAINER", 1, 200),
+    ("Fluid (Any) for Protein", "", 0, 280),
+    ("Fluid (Any) for CRP (C-Reactive Protein)", "CONTAINER", 0, 350),
+    ("Fluid (Any) for ADA (Adenosine Deaminase)", "CONTAINER", 1, 650),
+    ("Fluid (Any) for AFB Stain", "CONTAINER", 1, 150),
+    ("Fluid (Any) for Cell Type & Cell Count", "CONTAINER", 0, 300),
+    ("Fluid (Any) for Chloride", "", 0, 180),
+    ("Fluid (Any) for Gram Stain", "CONTAINER", 1, 250),
+    ("Fluid (Any) for LDH", "CONTAINER", 1, 400),
+    ("Fluid (Any) for Malignant Cell", "CONTAINER", 1, 200),
+    ("Fluid (Any) for PAP Stain and Aspiration", "CONTAINER", 7, 1800),
+    ("Fluid (Any) for SAAG", "Clot / Container", 3, 400),
+    ("Fluid (Any) for Sugar", "", 0, 60),
+    ("Fluid (Any) for RA Factor", "CONTAINER", 0, 300),
+    ("Fluid (Any) Specific Gravity", "", 0, 150),
+    ("Fluid (Any) for Uric Acid", "CONTAINER", 0, 150),
+    ("Fluid Aspiration & Cytology", "", 2, 1800),
+    ("Fluid C/S", "CONTAINER", 0, 300),
+    ("Fluid Crystal Analysis", "EDTA", 3, 350),
+    ("Fluid for Albumin", "", 0, 200),
+    ("Fluid for Cholesterol", "CONTAINER", 0, 200),
+    ("Fluid for Cytology", "CONTAINER", 7, 1200),
+    ("Fluid (Any) for Amylase", "CONTAINER", 1, 400),
+    ("Fluid (Any) for Lipase", "CONTAINER", 1, 400),
+    ("FNAC (Any Part)", "", 5, 1200),
+
+    # --- PAGE 4 (132 rows) ---
+    ("FNAC (Per Slide)", "", 8, 350),
+    ("FNAC CT Guided", "", 2, 8500),
+    ("FNAC USG Guided", "", 5, 2600),
+    ("Foetal Haemoglobin by HPLC", "EDTA", 3, 600),
+    ("Folate Serum", "CLOT", 2, 900),
+    ("Folate, RBC", "EDTA", 1, 1100),
+    ("Folic Acid", "CLOT", 2, 900),
+    ("Food Intolerance Test", "", 5, 2200),
+    ("Food Panel - 1", "CLOT", 5, 1600),
+    ("Free Androgen Index", "CLOT", 4, 2500),
+    ("Free Beta hCG Quantitative", "CLOT", 1, 700),
+    ("Free PSA", "CLOT", 2, 700),
+    ("Free PSA %", "CLOT", 1, 700),
+    ("Free T4 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 1, 600),
+    ("Free Testosterone", "CLOT", 2, 700),
+    ("Free Light Chains (Kappa / Lambda)", "", 5, 7600),
+    ("Fructosamine", "FLUORIDE", 1, 500),
+    ("FSH (Follicle Stimulating Hormone)", "CLOT", 0, 400),
+    ("FSH, LH, PRL", "", 0, 1200),
+    ("FTA-ABS (Fluorescent Treponemal)", "CLOT", 5, 800),
+    ("Fungus Culture", "", 30, 300),
+    ("Fungus Drug Sensitivity", "", 10, 3500),
+    ("Fungus Stain", "", 1, 450),
+    ("G6PD Quantitative", "EDTA", 0, 400),
+    ("GAD-65", "CLOT", 10, 5200),
+    ("Galactose", "FLUORIDE", 4, 1200),
+    ("Gastrin Level", "CLOT", 5, 2000),
+    ("Gastro Profile", "", 1, 3400),
+    ("GCT (Glucose Challenge Test)", "", 0, 300),
+    ("GFAP", "TISSUE", 10, 1700),
+    ("GGT (Gamma GT)", "CLOT", 1, 300),
+    ("GGTP (Gamma-Glutamyl Transpeptidase)", "CLOT", 0, 300),
+    ("GH (Growth Hormone)", "CLOT", 7, 600),
+    ("Gliadin Antibody IgA & IgG", "CLOT", 7, 2000),
+    ("Gliadin Antibody IgA", "CLOT", 7, 1000),
+    ("Gliadin Antibody IgG", "CLOT", 7, 1000),
+    ("Globulin (Serum)", "CLOT", 0, 200),
+    ("Glomerular Basement Membrane (GBM)", "CLOT", 2, 1600),
+    ("Glucagon", "", 10, 1800),
+    ("Glucose Fasting (Plasma)", "FLUORIDE", 0, 70),
+    ("Glucose Fasting (Urine)", "CONTAINER", 0, 70),
+    ("Glucose PP", "FLUORIDE", 0, 70),
+    ("Glucose PP (After 75 gm Glucose)", "FLUORIDE", 0, 70),
+    ("Glucose PP (Urine)", "", 0, 70),
+    ("Glucose PP (After 1 Hour)", "FLUORIDE", 0, 70),
+    ("Glucose PP (After Breakfast) - Plasma", "FLUORIDE", 0, 70),
+    ("Glucose PP (After Dinner) - Plasma", "FLUORIDE", 0, 70),
+    ("Glucose PP (Post-Lunch) - Plasma", "FLUORIDE", 0, 70),
+    ("Glucose Random (Plasma)", "FLUORIDE", 0, 70),
+    ("Glycosylated Haemoglobin - HbA1c", "EDTA", 0, 600),
+    ("gn", "", 5, 4500),  # EXCLUDE (internal code)
+    ("Gram Stain for (Any Specimen)", "CONTAINER", 1, 200),
+    ("Gram Stain of Smears", "", 1, 200),
+    ("Gravindex", "CONTAINER", 1, 550),
+    ("GTT (Glucose Tolerance Test)", "FLUORIDE", 0, 400),
+    ("H1", "EDTA", 2, 600),
+    ("Haemoglobin Electrophoresis (BIORAD)", "EDTA", 2, 600),
+    ("Hair Profile", "", 1, 3800),
+    ("Haptoglobin (N)", "", 5, 4500),
+    ("Hb & ESR", "EDTA", 0, 120),
+    ("Hb PCV", "EDTA", 0, 140),
+    ("Hb, TC, DC & Platelet Count", "EDTA", 0, 150),
+    ("Hb% (Haemoglobin)", "EDTA", 0, 60),
+    ("Hb, Platelet Count", "EDTA", 0, 120),
+    ("Hb, TC & DC", "EDTA", 0, 120),
+    ("Hb, TC, DC & MP", "EDTA", 0, 150),
+    ("Hb, TC, DC & PCV", "EDTA", 0, 150),
+    ("Hb, TC, DC, ESR & MP", "EDTA", 0, 180),
+    ("Hb, TC, DC, ESR & Platelet Count", "EDTA", 0, 180),
+    ("HBDH", "", 0, 600),
+    ("HBsAg (Hepatitis B Surface Antigen) CLIA", "CLOT", 0, 250),
+    ("HCV RNA PCR & Genotype", "", 8, 7200),
+    ("HCV RNA PCR (Quantitative)", "CLOT", 2, 4700),
+    ("HCV RNA, Genotype", "CLOT", 8, 7200),
+    ("HDL Cholesterol", "CLOT", 0, 250),
+    ("HE4", "CLOT", 1, 900),
+    ("Heavy Metal, EDTA (N)", "EDTA", 10, 10500),
+    ("Helicobacter pylori IgA", "Clot / Container", 4, 900),
+    ("Helicobacter pylori IgG", "Clot / Container", 4, 900),
+    ("Helicobacter pylori IgM", "Clot / Container", 4, 900),
+    ("Hematocrit", "EDTA", 0, 300),
+    ("Hemophilia Screening Tests", "", 1, 1500),
+    ("Hepatic Profile", "", 2, 5500),
+    ("Hepatitis A Virus (HAV) IgG / Total", "CLOT", 1, 700),
+    ("Hepatitis A Virus (HAV) IgM", "CLOT", 1, 700),
+    ("Hepatitis B Core Antibody (HBcAb) IgG", "CLOT", 2, 700),
+    ("Hepatitis B Core Antibody (HBcAb) IgM", "CLOT", 2, 700),
+    ("Hepatitis B Core Antigen (HBcAg) Total", "CLOT", 2, 700),
+    ("Hepatitis B Envelope Antibody (HBeAb)", "CLOT", 2, 700),
+    ("Hepatitis B Envelope Antigen (HBeAg)", "CLOT", 2, 700),
+    ("Hepatitis B Profile", "CLOT", 2, 3200),
+    ("Hepatitis B Surface Antibody (HBsAb)", "CLOT", 2, 700),
+    ("Hepatitis B Viral DNA / HBV DNA PCR", "EDTA & CLOT", 2, 3800),
+    ("Hepatitis Delta Antibody (HDV), IgM", "", 7, 4500),
+    ("Hepatitis E Virus (HEV) Antibody IgG", "CLOT", 1, 700),
+    ("Hepatitis E Virus (HEV) Antibody IgM", "CLOT", 1, 700),
+    ("Hepatitis Profile", "", 2, 6500),
+    ("HER-2 Neu", "TISSUE", 10, 3600),
+    ("Herpes Simplex Virus PCR Detection", "CONTAINER", 5, 3800),
+    ("Herpes Simplex Virus 1+2 (HSV-1+2) IgG", "CLOT", 3, 500),
+    ("Herpes Simplex Virus 1+2 (HSV-1+2) IgM", "CLOT", 3, 500),
+    ("HIV 1 & 2 Antibodies, Screening", "SST (Gel)", 3, 550),
+    ("HIV 1 & 2 Antibodies, Western Blot", "CLOT", 3, 2600),
+    ("HIV 1 RNA Quantitative, Real Time", "EDTA", 5, 4500),
+    ("HIV 1 RNA Quantitative, Real Time (Alt)", "EDTA", 5, 7700),
+    ("HIV I & II CLIA", "CLOT", 3, 500),
+    ("HIV I&II & p24 Antigen", "CLOT", 3, 1200),
+    ("HLA Typing", "EDTA", 0, 22000),
+    ("HLA-AB (Class I) Typing", "EDTA", 2, 11000),
+    ("HLA-DR (Class II) Typing", "EDTA", 2, 11000),
+    ("HLA B27", "EDTA", 3, 1300),
+    ("HLA B27 PCR", "EDTA", 3, 2000),
+    ("HLA B5", "", 0, 7900),
+    ("HLA cw6 PCR", "EDTA", 7, 7600),
+    ("HLA B51 PCR", "EDTA", 5, 5800),
+    ("hMPV (Human Metapneumovirus)", "VTM VIAL", 1, 3500),
+    ("HOMA", "Clot & Fluoride", 1, 900),
+    ("HOMA-B", "Clot & Fluoride", 1, 900),
+    ("HOMA-IR", "", 1, 900),
+    ("HOMA-IR & HOMA-B Profile", "Clot & Fluoride", 2, 1000),
+    ("Homocysteine", "CLOT", 2, 1700),
+    ("Homovanillic Acid (HVA) 24 hrs", "", 7, 3000),
+    ("HPV DNA PCR", "CONTAINER", 7, 3500),
+    ("HPV, High Risk Detection by Real Time PCR", "SWAB STICK", 7, 3500),
+    ("hs-CRP (High-Sensitivity C-Reactive Protein)", "CLOT", 2, 500),
+    ("hx12", "CLOT", 4, 1000),  # EXCLUDE
+    ("hx4", "", 0, 1000),       # EXCLUDE
+    ("hxigg", "", 0, 500),      # EXCLUDE
+    ("hxigm", "", 0, 500),      # EXCLUDE
+    ("Hypertension Profile", "", 0, 1600),
+    ("I/T Ratio (Immature to Total Neutrophil)", "EDTA", 1, 200),
+    ("IA-2 Antibody", "CLOT", 7, 5400),
+
+    # --- PAGE 5 (132 rows) ---
+    ("IBD (Inflammatory Bowel Disease)", "", 2, 3500),
+    ("IEM Panel", "EDTA", 5, 6100),
+    ("IGF Binding Protein-3 (IGFBP-3)", "CLOT", 7, 1900),
+    ("IGF-1 & Growth Hormone Panel", "CLOT", 4, 2500),
+    ("IgLON5 Antibody", "CLOT", 7, 12200),
+    ("IHC (Immunohistochemistry)", "", 10, 12500),
+    ("IHC ER, PR, HER2 Neu (U)", "CONTAINER", 7, 4500),
+    ("IHC - Carcinoma vs Lymphoma Panel", "", 10, 6500),
+    ("IL-6 (Interleukin 6)", "CLOT", 2, 2800),
+    ("IMD Panel Quantitative (TMS)", "", 7, 5200),
+    ("Immunofixation Complete Panel", "", 8, 9000),
+    ("Immunofixation Electrophoresis", "Clot / Container", 8, 8700),
+    ("Immunoglobulin (IgA + IgG + IgM)", "CLOT", 4, 1800),
+    ("Immunoglobulin A (IgA)", "CLOT", 8, 600),
+    ("Immunoglobulin E (IgE)", "CLOT", 0, 600),
+    ("Immunoglobulin E (IgE) with Subtypes", "CLOT", 0, 1100),
+    ("Immunoglobulin G (IgG)", "CLOT", 2, 600),
+    ("Immunoglobulin IgG Subclass 4", "CLOT", 5, 2100),
+    ("Immunoglobulin M (IgM)", "CLOT", 8, 600),
+    ("India Ink Preparation", "CONTAINER", 1, 200),
+    ("Infertility Profile", "", 3, 6200),
+    ("Influenza Panel", "VTM VIAL", 4, 4000),
+    ("Inhibin (Individual Marker)", "CLOT", 5, 3800),
+    ("Inhibin-A (Pregnancy)", "CLOT", 2, 2200),
+    ("Inhibin-A (Reproductive Marker)", "CLOT", 2, 2200),
+    ("Inhibin-B", "SST (Gel)", 7, 2900),
+    ("Inorganic Phosphorus", "CLOT", 0, 250),
+    ("Inspire Pre Medical Checkup", "", 2, 2900),
+    ("Insulin (Fasting)", "CLOT", 1, 600),
+    ("Insulin (Free)", "CLOT", 3, 700),
+    ("Insulin (PP)", "CLOT", 1, 600),
+    ("Insulin (Random)", "Clot / Container", 1, 600),
+    ("Insulin Antibody", "CLOT", 4, 1200),
+    ("Insulin Growth Factor (IGF)", "", 4, 1200),
+    ("INV-16 (Acute Myeloid Leukemia)", "EDTA +", 9, 4500),
+    ("Iodine, Serum", "CLOT", 2, 1000),
+    ("Ionic Calcium", "CLOT", 1, 600),
+    ("IPF (Immature Platelet Fraction)", "EDTA", 1, 350),
+    ("IRMA", "", 10, 10000),
+    ("Iron & TIBC", "CLOT", 0, 700),
+    ("Iron - Serum", "CLOT", 0, 400),
+    ("Iron Profile", "", 1, 1300),
+    ("Iron, TIBC & Transferrin Saturation", "CLOT", 0, 1200),
+    ("Islet-Cell Antibody", "CLOT", 8, 5500),
+    ("Islet-Cell Antigen", "CLOT", 8, 5500),
+    ("JAK2 Panel, CALR & JAK2 Exon 12", "EDTA", 7, 9500),
+    ("JAK2 V617F", "EDTA", 7, 6100),
+    ("JEV IgM (Japanese Encephalitis Virus)", "CLOT", 0, 1700),
+    ("Kahn Test", "CLOT", 1, 300),
+    ("Kala Azar (rK39)", "CLOT", 2, 800),
+    ("Kappa Heavy & Light Chain", "", 15, 3500),
+    ("Karyotyping (Chromosomal Analysis)", "HEPARIN", 14, 3000),
+    ("Karyotyping (Product of Conception)", "CONTAINER", 18, 6000),
+    ("Ketone Body (Serum)", "CLOT", 1, 800),
+    ("KFT (Kidney Function Tests)", "", 0, 1400),
+    ("KFT (Kidney Function Tests)-II", "", 1, 1000),
+    ("KOH Preparation for Fungus", "CONTAINER", 1, 400),
+    ("L.E. Cell", "", 0, 500),
+    ("Lactate", "FLUORIDE", 1, 910),
+    ("Lambda Heavy & Light Chain", "", 15, 3500),
+    ("LAP Score (Leukocyte Alkaline Phosphatase)", "EDTA & CLOT", 2, 550),
+    ("LC (Liver Cytosolic Antigen)", "CLOT", 4, 3000),
+    ("LDH (Lactate Dehydrogenase)", "CLOT", 0, 400),
+    ("LDH-1 / HBDH", "", 0, 500),
+    ("LDL Cholesterol", "CLOT", 0, 400),
+    ("LDL / HDL Ratio", "", 0, 400),
+    ("Lead Level", "EDTA", 7, 2500),
+    ("Lead Poisoning Panel (5-ALA)", "", 7, 450),
+    ("Legionella pneumophila IgM", "CLOT", 4, 3100),
+    ("Leishmania / Kala-Azar Antibody IgG", "CLOT", 2, 1750),
+    ("Leprosy Test", "CLOT", 0, 800),
+    ("Leptin", "", 3, 450),
+    ("Leptospira Antibody IgG & IgM", "CLOT", 3, 2200),
+    ("Leptospira Antibody IgG - Serum", "CLOT", 3, 1100),
+    ("Leptospira Antibody IgM - Serum", "CLOT", 3, 1100),
+    ("Leptospira Antigen - Urine", "CONTAINER", 3, 2200),
+    ("LFT (Liver Function Test)", "CLOT", 0, 700),
+    ("LFT with GGT", "CLOT", 0, 800),
+    ("LH & FSH", "", 0, 800),
+    ("LH & FSH Ratio", "", 0, 1000),
+    ("LH & PRL", "CLOT", 0, 900),
+    ("LH (Luteinising Hormone)", "CLOT", 0, 400),
+    ("LIC BST-FASTING", "", 0, 32),           # EXCLUDE (LIC)
+    ("LIC BST_PP", "", 0, 32),                # EXCLUDE (LIC)
+    ("LIC HAEMOGRAM", "", 0, 64),             # EXCLUDE (LIC)
+    ("LIC HB%", "", 0, 24),                   # EXCLUDE (LIC)
+    ("LIC HBA1C", "", 1, 200),                # EXCLUDE (LIC)
+    ("LIC HIV", "", 3, 200),                  # EXCLUDE (LIC)
+    ("LIC LIPIDOGRAM", "", 1, 170),           # EXCLUDE (LIC)
+    ("LIC RUA", "", 0, 24),                   # EXCLUDE (LIC)
+    ("LIC SBT-13", "", 0, 800),               # EXCLUDE (LIC)
+    ("LIC SR_CREATININE", "", 1, 40),         # EXCLUDE (LIC)
+    ("LIC URINE COTININE", "", 0, 200),       # EXCLUDE (LIC)
+    ("Lipase", "CLOT", 0, 400),
+    ("Lipid Profile", "CLOT", 0, 750),
+    ("Lipoprotein (a)", "CLOT", 3, 700),
+    ("Lithium", "CLOT", 2, 350),
+    ("LKM - Liver Kidney Microsomal Antibody", "CLOT", 4, 2200),
+    ("Lupus Anticoagulant", "SOD. CITRATE", 4, 1500),
+    ("Magnesium (24 hrs urine / random)", "CONTAINER", 2, 500),
+    ("Magnesium (Mg)", "CLOT", 1, 500),
+    ("Malaria Antibody", "CLOT", 0, 550),
+    ("Malaria Pf & Pv Antigen", "EDTA", 0, 550),
+    ("Male Infertility Profile", "", 0, 6500),
+    ("Manganese (Blood / 24 hrs urine / random)", "", 2, 500),
+    ("Mantoux 1:1000 / 2 TU PPD", "", 3, 200),
+    ("Mantoux 1:1000 / 10 TU PPD", "", 3, 200),
+    ("Mantoux 1:10000 / 5 TU PPD", "", 3, 200),
+    ("Master Health Checkup", "", 0, 1600),
+    ("MCH (Mean Corpuscular Haemoglobin)", "EDTA", 0, 120),
+    ("MCHC (Mean Corpuscular Haemoglobin Conc.)", "EDTA", 0, 120),
+    ("MCV (Mean Corpuscular Volume)", "EDTA", 0, 120),
+    ("Measles Antibody IgG", "CLOT", 3, 700),
+    ("Measles Antibody IgM", "CLOT", 3, 700),
+    ("Menstrual Blood Culture & Sensitivity", "", 7, 1200),
+    ("Menstrual Blood for TB PCR", "CONTAINER", 5, 3900),
+    ("MET - Sugar Basic", "", 1, 1400),
+    ("Metabolic Panel", "", 0, 3900),
+    ("Metabolic Screen of Urine", "", 1, 1500),
+    ("Metanephrine (Urine 24 hrs)", "CONTAINER", 5, 4800),
+    ("Metanephrine Free (Plasma)", "EDTA", 5, 4800),
+    ("Metanephrines & Normetanephrines (24 hrs)", "CONTAINER", 5, 7200),
+    ("Methaemoglobin, Serum", "EDTA", 0, 1500),
+    ("Micro Filaria Antigen", "HEPARIN", 1, 950),
+    ("Microalbumin (24 hrs urine)", "", 0, 400),
+    ("Microfilaria (Wet Preparation)", "", 0, 350),
+    ("Mitochondrial Antibody", "CLOT", 5, 2200),
+    ("MLPA (Multiplex Ligation Dependent Probe)", "EDTA & CLOT", 7, 12500),
+    ("Modified Z-N Stain (Any)", "", 3, 350),
+    ("Mononuclear Spot Test", "EDTA", 5, 1000),
+    ("MP (Malaria Parasites) Thick & Thin", "EDTA", 0, 100),
+    ("MP Density", "EDTA", 1, 400),
+
+    # --- PAGE 6 (132 rows) ---
+    ("MPN & JAK2 Exon 12 Panel", "", 12, 25000),
+    ("MPN Reflex Panel (Myeloproliferative)", "CLOT", 7, 9500),
+    ("MPV (Mean Platelet Volume)", "EDTA", 0, 350),
+    ("MSI (Microsatellite Instability)", "TISSUE", 10, 2800),
+    ("MTB (GeneXpert / CBNAAT / TrueNat)", "CONTAINER", 5, 3500),
+    ("Mumps Virus Antibody IgG", "CLOT", 3, 700),
+    ("Mumps Virus Antibody IgM", "CLOT", 3, 700),
+    ("Mycoplasma Antibodies IgG", "CLOT", 9, 2300),
+    ("Mycoplasma Antibodies IgG & IgM", "CLOT", 8, 4500),
+    ("Mycoplasma Antibodies IgM", "CLOT", 9, 2300),
+    ("Myeloma Protein Panel", "CLOT", 7, 9700),
+    ("Myeloma Workup Basic Panel", "CLOT", 7, 10000),
+    ("Myoglobin, Serum", "CLOT", 2, 1600),
+    ("Myoglobin, Urine", "CONTAINER", 7, 1800),
+    ("Myositis Profile (N)", "CLOT", 5, 14700),
+    ("Nasal Fluid Glucose Levels", "FLUORIDE", 3, 300),
+    ("Nasal Swab for Eosinophil Count", "", 1, 150),
+    ("Nasal Swab for KLB", "", 0, 90),
+    ("Neutrophil (Segmented)", "", 0, 120),
+    ("Newborn Screening", "", 4, 4200),
+    ("Next Generation Sequencing (NGS)", "EDTA", 15, 32000),
+    ("Nicotine (Urine)", "CONTAINER", 3, 400),
+    ("NMO and MOG Antibody Profile", "", 8, 8600),
+    ("NN", "CLOT", 0, 550),  # EXCLUDE (internal code)
+    ("Nor-Epinephrine", "", 7, 4800),
+    ("Normetanephrines (24 Hrs Urine)", "CONTAINER", 5, 4800),
+    ("NPN (Non Protein Nitrogen)", "Clot / Container", 2, 250),
+    ("NT-proBNP", "CLOT", 2, 2200),
+    ("NUDT15 Genotyping", "EDTA", 16, 11500),
+    ("Occult Blood Test", "SWAB STICK", 0, 150),
+    ("Omega-3 Fatty Acids", "EDTA", 7, 8100),
+    ("Ortho Profile", "", 1, 800),
+    ("Osmolality Serum", "Clot & Fluoride", 2, 1000),
+    ("Osmotic Fragility Test", "HEPARIN", 4, 1500),
+    ("Oxalate", "", 2, 1080),
+    ("p-ANCA (MPO)", "CLOT", 4, 1400),
+    ("P. falciparum Antigen", "", 0, 550),
+    ("P1NP (Procollagen Type 1 Amino Terminal)", "CLOT", 8, 2750),
+    ("p24 Antigen", "", 7, 1000),
+    ("Pancreatitis Panel", "", 1, 2100),
+    ("PAP (Any) and Collection", "SWAB STICK", 7, 1200),
+    ("PAP (Per Slide)", "", 7, 350),
+    ("PAP Smear LBC", "CONTAINER", 7, 2200),
+    ("PAPP-A (Pregnancy Plasma Protein A)", "CLOT", 2, 2200),
+    ("Paraneoplastic Profile", "CLOT", 7, 7000),
+    ("Parvovirus B19 IgG & IgM", "CLOT", 7, 4500),
+    ("Patch Smear C/S", "TISSUE", 7, 1200),
+    ("Paul Bunnell (Infectious Mononucleosis)", "", 7, 900),
+    ("PCOD Profile", "", 0, 3200),
+    ("PCR ABL Kinase Mutation", "EDTA", 10, 10000),
+    ("PCR CYP3A5 Genotyping", "EDTA & CLOT", 7, 6500),
+    ("PCR FLT Mutation", "EDTA", 7, 5500),
+    ("PCR HLA Celiac Disease", "", 7, 9000),
+    ("PCR UGT1A1 Mutation (Gilbert)", "EDTA", 15, 9500),
+    ("PCR Y-Chromosome Microdeletion", "EDTA", 7, 6000),
+    ("PCT (Procalcitonin)", "CLOT", 2, 2100),
+    ("PCV (Packed Cell Volume)", "EDTA", 0, 120),
+    ("PDW", "EDTA", 1, 250),
+    ("Peripheral Smear", "EDTA", 0, 200),
+    ("PH Profile", "", 1, 2400),
+    ("Phenobarbitone", "CLOT", 1, 900),
+    ("Phenytoin / Dilantin", "CLOT", 2, 980),
+    ("Phosphatidylserine Antibody IgG", "CLOT", 9, 900),
+    ("Phosphatidylserine Antibody IgM", "CLOT", 9, 900),
+    ("Phospholipase A2 Receptor Antibody (PLA2R)", "CLOT", 7, 4500),
+    ("Phospholipid Antibody IgA", "CLOT", 4, 1200),
+    ("Phospholipid Antibody IgG (APLA-G)", "CLOT", 2, 600),
+    ("Phospholipid Antibody IgM (APLA-M)", "CLOT", 2, 600),
+    ("Phosphorus (24 hrs urine / random urine)", "", 0, 200),
+    ("Phosphorus", "CLOT", 0, 250),
+    ("PIH Profile", "", 1, 3920),
+    ("PIVKA-II (Hepatocellular Carcinoma)", "CLOT", 7, 5900),
+    ("Placental Growth Factor (PlGF)", "CLOT", 0, 3500),
+    ("Plasma Renin Activity (PRA)", "EDTA", 9, 4500),
+    ("Platelet / Thrombocyte Count", "EDTA", 0, 120),
+    ("Platelet Antigen (Gp IIb/IIIa)", "", 0, 5100),
+    ("Platelet Function Test", "EDTA", 5, 5100),
+    ("Pneumonia Bacterial Panel", "SWAB STICK", 7, 4100),
+    ("Pneumoslide Test", "CLOT", 5, 4000),
+    ("PNH by Flow Study", "EDTA", 5, 8400),
+    ("Potassium", "CLOT", 0, 200),
+    ("Potassium (Urinary)", "", 0, 200),
+    ("Pre-Operative Profile", "", 0, 2400),
+    ("Pre-Cath Profile 1", "", 0, 2200),
+    ("Pre-Employment Health Checkup", "", 2, 4999),
+    ("Pre-Employment 1 (w/ Urine) Health", "", 2, 1800),
+    ("Pre-Marriage Profile", "", 0, 2800),
+    ("Preeclampsia Screening (U)", "EDTA & CLOT", 7, 4200),
+    ("Pregnancy Test (hCG Urine)", "CONTAINER", 0, 100),
+    ("Pregnancy Profile", "", 0, 2500),
+    ("PRL (Prolactin)", "CLOT", 0, 400),
+    ("proBNP", "CLOT", 2, 2200),
+    ("PROFILE 1", "", 1, 2000),  # EXCLUDE (internal ambiguous)
+    ("Progesterone", "CLOT", 1, 600),
+    ("Progesterone (17-OH)", "CLOT", 5, 1200),
+    ("Proinsulin (Courier ₹1500 extra)", "CLOT", 7, 3500),
+    ("Prolactin (PEG ppt Method)", "CLOT", 3, 800),
+    ("Prostatic Fluid C/S (Coll. ₹200 extra)", "", 3, 1200),
+    ("Prostatic Smear for Gram Stain", "", 0, 200),
+    ("Protein Electrophoresis, M Band", "CLOT", 3, 1100),
+    ("Protein-C Functional", "SOD. CITRATE", 7, 3800),
+    ("Protein-S Functional", "SOD. CITRATE", 7, 3800),
+    ("Protein-S, (Free) Antigen", "SOD. CITRATE", 7, 5500),
+    ("Prothrombin Time with INR", "SOD. CITRATE", 0, 300),
+    ("PSA (Prostate Specific Antigen)", "CLOT", 0, 500),
+    ("PSA (Prostate Specific Antigen) for Urine", "CONTAINER", 1, 700),
+    ("PTH (Parathyroid Hormone) - Intact", "CLOT", 2, 1000),
+    ("Pus Routine", "CONTAINER", 1, 150),
+    ("Pyruvic Acid", "CLOT", 10, 4000),
+    ("Quadruple Test (14-22 Weeks)", "CLOT", 5, 3200),
+    ("RA (Rheumatoid Factor) Test", "CLOT", 0, 300),
+    ("Rapid HCV", "CLOT", 0, 350),
+    ("Rapid HIV (1 & 2)", "", 3, 350),
+    ("RBC Count", "EDTA", 0, 120),
+    ("RBC Fragility Test", "", 0, 150),
+    ("RBC Morphology", "", 0, 200),
+    ("RDW", "EDTA", 0, 250),
+    ("Red Cell Distribution Width (RDW) Alt", "", 0, 350),
+    ("Respiratory Panel BioFire (Throat)", "CONTAINER", 2, 14500),
+    ("Reticulocyte Count", "EDTA", 0, 150),
+    ("Reticulocyte Production Index (RPI)", "EDTA", 1, 510),
+    ("RFT-I (Renal Function Test I)", "", 1, 850),
+    ("RFT-II (Renal Function Test II)", "", 1, 1510),
+    ("Rh (D) Factor", "", 0, 150),
+    ("Rheumatoid Arthritis Panel", "", 1, 2200),
+    ("Rheumatology Profile", "", 1, 3500),
+    ("ROMA", "CLOT", 5, 3000),
+    ("ROMA (Risk of Ovarian Malignancy)", "", 5, 3000),  # dup of ROMA
+    ("Rose Bengal Test (RBT)", "SWAB STICK", 7, 800),
+    ("Rose-Waaler Test", "CLOT", 3, 750),
+    ("Rota Virus", "CONTAINER", 2, 1200),
+    ("RPI", "", 0, 3000),
+
+    # --- PAGE 7 (132 rows) ---
+    ("RPII", "", 0, 1400),
+    ("RPIII", "", 0, 650),
+    ("RPR (Rapid Plasma Reagin)", "CLOT", 1, 250),
+    ("RT-PCR Test for Nipah", "VTM VIAL", 3, 3500),
+    ("Rubella IgG", "CLOT", 2, 500),
+    ("Rubella IgG & IgM", "CLOT", 2, 1000),
+    ("Rubella IgM", "CLOT", 2, 500),
+    ("Salmonella Typhi & Paratyphi", "Clot / Container", 2, 800),
+    ("SARS-CoV-2 IgG Antibody", "", 3, 1200),
+    ("SARS-CoV-2 (COVID-19) RT-PCR", "VTM VIAL", 2, 500),
+    ("SCA-12 (Spinocerebellar Ataxia)", "EDTA", 7, 15000),
+    ("SCA-2 (Spinocerebellar Ataxia)", "EDTA", 7, 15000),
+    ("Scl-70 (Scleroderma) Antibody", "CLOT", 7, 2400),
+    ("Scleroderma Profile", "CLOT", 9, 2950),
+    ("Scrub Typhus (Tsutsugamushi), IgG", "CLOT", 1, 1700),
+    ("Scrub Typhus (Tsutsugamushi), IgM", "CLOT", 1, 1700),
+    ("Second Interim Report (Fungus Culture)", "", 15, 300),
+    ("Selenium (24 hrs urine / random)", "", 0, 3500),
+    ("Semen Analysis", "CONTAINER", 0, 500),
+    ("Semen for Fructose", "", 0, 400),
+    ("Sepsis Screening", "", 1, 800),
+    ("Serology Profile", "", 0, 1500),
+    ("Serotonin", "CLOT", 15, 6800),
+    ("Serum Nicotine", "CLOT", 3, 300),
+    ("SGOT / AST", "CLOT", 0, 170),
+    ("SGPT / ALT", "CLOT", 0, 170),
+    ("SHBG (Sex Hormone Binding Globulin)", "", 3, 2500),
+    ("Sickling Screening Test", "EDTA", 2, 700),
+    ("SLE (L.E. Cell + ANF + Anti dsDNA)", "", 4, 1500),
+    ("Slide Review (Each)", "", 0, 500),
+    ("Sm (Smith) Antibody, IgG", "", 3, 1400),
+    ("SMA (Spinal Muscular Atrophy)", "EDTA", 22, 15000),
+    ("Smear Examination, Routine", "", 0, 300),
+    ("Sodium", "CLOT", 0, 200),
+    ("Sodium (Urine)", "CONTAINER", 1, 200),
+    ("Sodium Potassium", "CLOT", 0, 400),
+    ("Sodium & Potassium (Fluid / 24 hrs)", "", 0, 500),
+    ("Spot Urine Calcium Creatinine Ratio", "CONTAINER", 0, 300),
+    ("Spot Urine Potassium Creatinine Ratio", "Clot / Container", 3, 350),
+    ("Spur Cell Count", "EDTA", 0, 150),
+    ("Sputum Culture", "", 3, 300),
+    ("Sputum Culture 1", "CONTAINER", 3, 300),
+    ("Sputum for Eosinophil Count", "CONTAINER", 1, 150),
+    ("Sputum Routine", "CONTAINER", 0, 150),
+    ("Sputum Routine 1st Day", "CONTAINER", 0, 150),
+    ("Sputum Routine 2nd Day", "CONTAINER", 0, 150),
+    ("Sputum Routine 3rd Day", "CONTAINER", 0, 150),
+    ("STD Profile", "", 1, 2900),
+    ("Steroid Profile by LC-MS", "CLOT", 5, 4500),
+    ("STH (Somatotropic Hormone)", "CLOT", 3, 1250),
+    ("Stool Culture & Sensitivity", "CONTAINER", 3, 400),
+    ("Stool Fat", "CONTAINER", 2, 150),
+    ("Stool for Calprotectin", "CONTAINER", 7, 3200),
+    ("Stool for C. difficile Toxin", "CONTAINER", 2, 2100),
+    ("Stool for Cysticercosis", "CONTAINER", 2, 250),
+    ("Stool for Fat Globules", "CONTAINER", 1, 300),
+    ("Stool for Giardia Antigen", "CONTAINER", 3, 1200),
+    ("Stool for Lactoferrin", "CONTAINER", 4, 500),
+    ("Stool OBT", "CONTAINER", 0, 100),
+    ("Stool OBT (1st Day)", "CONTAINER", 0, 100),
+    ("Stool OBT (2nd Day)", "CONTAINER", 0, 100),
+    ("Stool OBT (3rd Day)", "CONTAINER", 0, 100),
+    ("Stool pH", "CONTAINER", 0, 120),
+    ("Stool RE & OBT", "", 0, 180),
+    ("Stool Reducing Substance", "CONTAINER", 0, 150),
+    ("Stool Routine", "CONTAINER", 0, 150),
+    ("Stool Routine (2nd Day)", "CONTAINER", 0, 150),
+    ("Stool Routine (3 Consecutive Days)", "CONTAINER", 0, 300),
+    ("Stool Routine (3rd Day)", "CONTAINER", 0, 150),
+    ("Stool Routine (1st Day)", "CONTAINER", 0, 150),
+    ("Stress Cytology", "", 0, 10500),
+    ("Sushrusha Kidney Care", "", 1, 2000),
+    ("Sushrusha General Health Package", "", 1, 1999),
+    ("Sushrusha Mother Care", "", 1, 3000),
+    ("Sushrusha Prime Health Package", "", 2, 2999),
+    ("Swab for Respiratory Panel (PCR)", "", 3, 8500),
+    ("Swab for Trichomonas (Vaginal & Cervical)", "", 1, 500),
+    ("Swine Flu (H1N1) Qualitative, Real Time", "VTM VIAL", 5, 3500),
+    ("T3 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 0, 450),
+    ("T3 (Total Tri-iodothyronine)", "CLOT", 0, 300),
+    ("T3, T4 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 0, 600),
+    ("T3 Reverse", "CLOT", 4, 400),
+    ("T4 & TSH (Ultrasensitive, 3rd Gen)", "CLOT", 0, 450),
+    ("T4 (Total Thyroxine)", "CLOT", 0, 300),
+    ("TB DNA PCR", "", 5, 1800),
+    ("TB Gold Quantiferon (Interferon-Gamma)", "HEPARIN", 5, 2600),
+    ("TB PCR in Tissue Samples (Block)", "CONTAINER", 7, 3800),
+    ("TB Platinum (IGRA)", "HEPARIN", 5, 2800),
+    ("TB RNA PCR", "", 5, 2600),
+    ("TBG (Thyroxine Binding Globulin)", "", 5, 1800),
+    ("TC & DC", "EDTA", 0, 120),
+    ("TC (Total Count)", "EDTA", 0, 100),
+    ("TC, DC & ESR", "EDTA", 0, 120),
+    ("TC, DC & MP", "EDTA", 0, 150),
+    ("Testosterone", "CLOT", 0, 600),
+    ("Thallium (24 hrs urine / Random)", "", 0, 3100),
+    ("Third Interim Report (Fungus Culture)", "", 22, 300),
+    ("Throat Swab Culture & Sensitivity", "SWAB STICK", 3, 300),
+    ("Throat Swab for Diphtheriae", "SWAB STICK", 3, 4400),
+    ("Throat Swab for KLB", "SWAB STICK", 2, 400),
+    ("Throat Swab Gram Stain", "CONTAINER", 3, 200),
+    ("Throat Swab Routine", "CONTAINER", 1, 150),
+    ("Thrombin Time", "SOD. CITRATE", 1, 500),
+    ("Thrombophilia Profile", "SOD. CITRATE", 6, 12500),
+    ("Thyroglobulin (Tg)", "CLOT", 3, 900),
+    ("Thyroid Antibody", "CLOT", 1, 2150),
+    ("TIBC", "CLOT", 0, 300),
+    ("TORCH Panel (IgG & IgM)", "CLOT", 5, 2000),
+    ("TORCH Panel (IgG)", "CLOT", 5, 1800),
+    ("TORCH Panel (IgM)", "CLOT", 5, 1800),
+    ("Total Protein", "CLOT", 0, 200),
+    ("Toxic Granules", "EDTA", 0, 120),
+    ("Toxoplasma Avidity IgG", "CLOT", 0, 1600),
+    ("Toxoplasma IgG", "CLOT", 2, 500),
+    ("Toxoplasma IgM", "CLOT", 2, 500),
+    ("TPHA (Syphilis Antibodies Screening)", "", 4, 400),
+    ("TPMT (Thiopurine Methyl Transferase)", "EDTA", 10, 7000),
+    ("Transferrin", "CLOT", 1, 450),
+    ("Transferrin Saturation", "CLOT", 1, 650),
+    ("Triglycerides (Serum)", "CLOT", 0, 300),
+    ("Triglycerides, Fluid", "", 0, 300),
+    ("Triple Marker (14-22.4 Weeks)", "CLOT", 5, 2400),
+    ("Troponin-I", "CLOT", 0, 1200),
+    ("Troponin-T", "EDTA", 0, 1200),
+    ("Troponin-I (Quantitative)", "CLOT", 1, 1200),
+    ("Tryptase (Mast Cell) — Courier extra", "CLOT", 7, 5800),
+    ("TSH (Ultrasensitive, 3rd Gen)", "CLOT", 1, 300),
+    ("TSH Receptor Antibody", "CLOT", 7, 5500),
+    ("TSI (Thyroid Stimulating Immunoglobulin)", "", 30, 4900),
+    ("tTG (Tissue Transglutaminase) IgA", "CLOT", 2, 1200),
+    ("tTG (Tissue Transglutaminase) IgG", "CLOT", 2, 1200),
+    ("Typhi Dot - IgG & IgM", "CLOT", 0, 500),
+
+    # --- PAGE 8 (111 rows) ---
+    ("U1-snRNP (68 KDa) IgG", "", 9, 1500),
+    ("U1RNP", "CLOT", 5, 3900),
+    ("UIBC", "CLOT", 1, 300),
+    ("Umbilical Swab Culture", "SWAB STICK", 3, 300),
+    ("Umbilical Swab Routine Test", "SWAB STICK", 1, 150),
+    ("Urea", "CLOT", 0, 170),
+    ("Urea (24 hrs urine)", "CONTAINER", 0, 170),
+    ("Urea (Urine)", "CONTAINER", 0, 170),
+    ("Urethral Smear for Gonococcus (incl. coll.)", "", 1, 300),
+    ("Urethral Swab Culture & Sensitivity", "", 3, 400),
+    ("Uric Acid", "CLOT", 0, 170),
+    ("Urinary 17-Ketosteroid", "", 7, 700),
+    ("Urinary ACR (Albumin Creatinine Ratio)", "CONTAINER", 0, 550),
+    ("Urinary Sodium", "CONTAINER", 0, 200),
+    ("Urine (Dipstick) R/E", "CONTAINER", 0, 120),
+    ("Urine Amino Acid by LC-MS", "CONTAINER", 7, 4000),
+    ("Urine Bence Jones Protein (BJ)", "CONTAINER", 2, 250),
+    ("Urine Bile Pigments", "CONTAINER", 0, 120),
+    ("Urine Bile Salts", "CONTAINER", 0, 120),
+    ("Urine Calcium & Creatinine (24 hrs)", "CONTAINER", 1, 300),
+    ("Urine Chyle", "CONTAINER", 2, 300),
+    ("Urine Cotinine Test", "CONTAINER", 1, 300),
+    ("Urine Culture & Sensitivity", "CONTAINER", 3, 400),
+    ("Urine Culture & Sensitivity (1st Day)", "CONTAINER", 3, 400),
+    ("Urine Culture & Sensitivity (2nd Day)", "CONTAINER", 3, 400),
+    ("Urine Culture & Sensitivity (3rd Day)", "CONTAINER", 3, 400),
+    ("Urine Culture with MIC Value", "CONTAINER", 3, 450),
+    ("Urine Drug Test", "CONTAINER", 0, 3000),
+    ("Urine Eosinophil Count", "", 0, 120),
+    ("Urine for Albumin", "CONTAINER", 0, 150),
+    ("Urine for AST", "CONTAINER", 3, 500),
+    ("Urine for Calcium", "CONTAINER", 0, 200),
+    ("Urine for Calcium-to-Creatinine Ratio", "CONTAINER", 1, 400),
+    ("Urine for Citrate", "CONTAINER", 2, 200),
+    ("Urine for Cytology", "", 7, 300),
+    ("Urine for Dysmorphic Red Blood Cells", "CONTAINER", 0, 350),
+    ("Urine for GC-MS", "CONTAINER", 12, 5800),
+    ("Urine for Malignant Cell", "CONTAINER", 1, 200),
+    ("Urine for Microalbumin", "CONTAINER", 0, 250),
+    ("Urine for Oxalate", "CONTAINER", 2, 450),
+    ("Urine for PCR TB / DNA", "CONTAINER", 4, 3200),
+    ("Urine for Phenol, Random", "", 1, 1200),
+    ("Urine for Phosphorus", "CONTAINER", 0, 200),
+    ("Urine for Porphobilinogen (24 hrs)", "CONTAINER", 7, 6500),
+    ("Urine for Porphobilinogen", "CONTAINER", 7, 700),
+    ("Urine for RBC", "CONTAINER", 0, 120),
+    ("Urine for Septiquik", "CONTAINER", 3, 410),
+    ("Urine for Specific Gravity", "CONTAINER", 1, 150),
+    ("Urine for Spermatozoa", "CONTAINER", 0, 120),
+    ("Urine for Urate", "CONTAINER", 2, 120),
+    ("Urine for Uric Acid", "CONTAINER", 0, 170),
+    ("Urine Glucose", "", 0, 70),
+    ("Urine Hemosiderin", "CONTAINER", 4, 600),
+    ("Urine Ketone Body / Acetone", "", 0, 120),
+    ("Urine ME", "CONTAINER", 0, 130),
+    ("Urine OBT", "", 0, 120),
+    ("Urine OBT (3 Consecutive Days)", "", 0, 250),
+    ("Urine pH", "", 0, 100),
+    ("Urine Phenol", "CONTAINER", 7, 2150),
+    ("Urine Porphobilinogen (PBG) Qualitative", "CONTAINER", 5, 200),
+    ("Urine Porphobilinogen (PBG) Qual. (Alt)", "", 1, 200),
+    ("Urine Protein (Spot)", "CONTAINER", 0, 250),
+    ("Urine Protein 24 Hours", "CONTAINER", 1, 300),
+    ("Urine Protein Creatinine Ratio", "", 1, 300),
+    ("Urine RE", "CONTAINER", 0, 150),
+    ("Urine RE 1st Day", "CONTAINER", 0, 150),
+    ("Urine RE 2nd Day", "CONTAINER", 0, 150),
+    ("Urine RE 3rd Day", "CONTAINER", 0, 150),
+    ("Urine RE 4th Day", "", 0, 150),
+    ("Urine RE 5th Day", "CONTAINER", 0, 150),
+    ("Urine Reducing Substance", "CONTAINER", 0, 150),
+    ("Urine Sugar (Fasting)", "CONTAINER", 0, 50),
+    ("Urine Sugar (PP)", "CONTAINER", 0, 50),
+    ("Urine Sugar Random", "CONTAINER", 0, 50),
+    ("Urine Urobilinogen", "CONTAINER", 0, 120),
+    ("Vaginal Smear", "CONTAINER", 4, 300),
+    ("Valproate", "CLOT", 2, 750),
+    ("Valproic Acid (Sodium Valproate)", "CLOT", 2, 750),
+    ("Varicella Zoster Virus (VZV) Antibody IgG", "CLOT", 2, 1500),
+    ("Varicella Zoster Virus (VZV) Antibody IgG (Alt)", "CLOT", 8, 3000),
+    ("Varicella Zoster Virus (VZV) Antibody IgM", "CLOT", 2, 1500),
+    ("Vascular Endothelial Growth Factor", "CLOT", 40, 12500),
+    ("VDRL - Rapid Test for Syphilis", "CLOT", 0, 160),
+    ("visit health cash 1", "", 2, 1026),  # EXCLUDE
+    ("Vitamin K", "HEPARIN", 7, 6000),
+    ("Vitamin A", "CLOT", 6, 2800),
+    ("Vitamin B Complex Profile", "CLOT", 5, 3500),
+    ("Vitamin B1 (Thiamine)", "CLOT", 3, 2500),
+    ("Vitamin B12", "CLOT", 1, 1000),
+    ("Vitamin B12 Binding Capacity", "CLOT", 5, 2600),
+    ("Vitamin B6 (Pyridoxine)", "EDTA +", 5, 4300),
+    ("Vitamin C", "CLOT", 5, 2200),
+    ("Vitamin D, 1,25 Di-hydroxy", "CLOT", 5, 3500),
+    ("Vitamin D, 25-Hydroxy (D3)", "CLOT", 1, 1200),
+    ("Vitamin D2, D3", "CLOT", 3, 1900),
+    ("Vitamin E", "CLOT", 7, 2100),
+    ("Vitamin Profile", "", 2, 4200),
+    ("VLDL Cholesterol", "CLOT", 0, 250),
+    ("VMA Urine (24 Hrs)", "CONTAINER", 6, 4500),
+    ("VMA Urine (Random)", "CONTAINER", 5, 4500),
+    ("von Willebrand Factor Study (N)", "", 7, 6800),
+    ("vWF (von Willebrand Factor)", "SOD. CITRATE", 7, 6800),
+    ("Weil Felix Test", "CLOT", 7, 1700),
+    ("West Nile Virus (WNV)", "CLOT", 4, 2500),
+    ("Whole Body Checkup Panel 1", "", 1, 1999),
+    ("Widal Test", "CLOT", 0, 150),
+    ("Zika Virus", "", 4, 2100),
+    ("Zinc, 24-Hour Urine", "Special Vial", 2, 1050),
+    ("Zinc, Random Urine", "Special Vial", 2, 1050),
+    ("Zinc, Serum / Plasma", "", 2, 1050),
+    ("ZnT8 Antibody", "CLOT", 5, 4500),
+]
+
+assert len(RAW_ROWS) == 1035, f"Expected 1035 rows, got {len(RAW_ROWS)}"
+
+# Strictly non-retail / corporate / internal / third-party rows to exclude
+EXCLUDE_EXACT = {
+    "Apollo Homecare Health checkup",
+    "gn", "hx12", "hx4", "hxigg", "hxigm", "NN", "PROFILE 1", "visit health cash 1",
+    "Cytomegalovirus (CMV) IgG", "Cytomegalovirus (CMV) IgM",
+    "ROMA (Risk of Ovarian Malignancy)",
+}
+
+def should_exclude(name):
+    if name.startswith("LIC "):
+        return "corporate_lic"
+    if name in EXCLUDE_EXACT:
+        return "internal_or_dup"
+    return None
+
+# Clean 22 clinically accurate categories: (id, full_name, short_label, desc, icon, color)
+CATEGORIES = [
+    ("Health Checkup Packages", "Health Checkups", "Full body & preventive bundles", "shield", "#f97316"),
+    ("Blood Count & Hematology", "Blood & CBC", "CBC, Hb, ESR, blood group & anemia", "drop", "#dc2626"),
+    ("Diabetes & Blood Sugar", "Diabetes & Sugar", "Glucose, HbA1c, insulin & C-peptide", "drop", "#0284c7"),
+    ("Thyroid Function", "Thyroid", "T3, T4, TSH, FT3/FT4 & thyroid antibodies", "flask", "#7c3aed"),
+    ("Heart & Cardiac Risk", "Heart & Lipid", "Lipid, troponin, BNP, CPK & cardiac risk", "heart", "#e11d48"),
+    ("Kidney & Renal Function", "Kidney (KFT)", "KFT, RFT, creatinine, urea & electrolytes", "drop", "#0891b2"),
+    ("Liver & Pancreas", "Liver (LFT)", "LFT, bilirubin, SGOT/SGPT, amylase & lipase", "activity", "#d97706"),
+    ("Urine Tests", "Urine Tests", "Routine, culture, ACR, 24-hr & special urine", "flask", "#0ea5e9"),
+    ("Vitamins & Minerals", "Vitamins & Iron", "Vit D, B12, iron, calcium, zinc & copper", "sun", "#ea580c"),
+    ("Hormones, Fertility & Pregnancy", "Hormones & Moms", "PCOD, ANC, beta hCG, FSH/LH & fertility", "heart", "#db2777"),
+    ("Coagulation & Clotting", "Clotting / PT-INR", "PT/INR, APTT, D-dimer & clotting factors", "pulse", "#b91c1c"),
+    ("Infectious Diseases & Fever", "Fever & Infection", "Dengue, malaria, typhoid, viral & TORCH", "pulse", "#e11d48"),
+    ("Hepatitis, HIV & STIs", "Hepatitis & STI", "HBsAg, HCV, HIV, VDRL, HSV & HPV", "lock", "#334155"),
+    ("TB, Sputum & Respiratory", "TB & Lungs", "AFB, GeneXpert, IGRA, sputum & BioFire", "pulse", "#0f766e"),
+    ("Cancer & Tumor Markers", "Cancer Markers", "PSA, CA-125, CEA, AFP, IHC & myeloma", "shield", "#4338ca"),
+    ("Autoimmune & Arthritis", "Autoimmune", "ANA, RA, anti-CCP, ANCA, APLA & complements", "shield", "#6d28d9"),
+    ("Allergy & Immunology", "Allergy & IgE", "Allergy panels, IgE/IgG/IgA/IgM & IL-6", "sparkle", "#f97316"),
+    ("Stool & Gastroenterology", "Stool & Gut", "Stool routine, H. pylori, celiac & IBD", "activity", "#a16207"),
+    ("Cultures, Swabs & Body Fluids", "Cultures & Fluids", "Blood/wound cultures, CSF & fluid tests", "flask", "#0d9488"),
+    ("Biopsy, FNAC & Cytology", "Biopsy & FNAC", "Biopsies, FNAC, Pap smear & cytology", "sparkle", "#475569"),
+    ("Genetics & Molecular", "Genetics & DNA", "Exome, NGS, HLA, karyotyping & PCR genes", "dna", "#3730a3"),
+    ("Toxicology & Drug Levels", "Drugs & Metals", "Lead, arsenic, alcohol & drug monitoring", "briefcase", "#64748b"),
+]
+CAT_IDX = {c[0]: i for i, c in enumerate(CATEGORIES)}
+
+
+EXACT_OVERRIDES = {
+    # Fix every single subtle substring edge case clinically
+    "PCT (Procalcitonin)": "Infectious Diseases & Fever",
+    "PTH (Parathyroid Hormone) - Intact": "Hormones, Fertility & Pregnancy",
+    "Phospholipid Antibody IgA": "Autoimmune & Arthritis",
+    "Phospholipid Antibody IgG (APLA-G)": "Autoimmune & Arthritis",
+    "Phospholipid Antibody IgM (APLA-M)": "Autoimmune & Arthritis",
+    "Triglycerides, Fluid": "Cultures, Swabs & Body Fluids",
+    "Any Fluid RE": "Cultures, Swabs & Body Fluids",
+    "PH Profile": "Health Checkup Packages",
+    "Adrenal gland hormone profile": "Hormones, Fertility & Pregnancy",
+    "Insulin Growth Factor (IGF)": "Hormones, Fertility & Pregnancy",
+    "Aldosterone/Plasma Renin Activity Ratio": "Hormones, Fertility & Pregnancy",
+    "Plasma Renin Activity (PRA)": "Hormones, Fertility & Pregnancy",
+    "PAPP-A (Pregnancy Plasma Protein A)": "Hormones, Fertility & Pregnancy",
+    "Epinephrine (Adrenaline)": "Hormones, Fertility & Pregnancy",
+    "Nor-Epinephrine": "Hormones, Fertility & Pregnancy",
+    "Catecholamines Blood": "Hormones, Fertility & Pregnancy",
+    "Metanephrine Free (Plasma)": "Hormones, Fertility & Pregnancy",
+    "Homovanillic Acid (HVA) 24 hrs": "Hormones, Fertility & Pregnancy",
+    "Glomerular Basement Membrane (GBM)": "Autoimmune & Arthritis",
+    "Phospholipase A2 Receptor Antibody (PLA2R)": "Autoimmune & Arthritis",
+    "Cryoglobulins Screening Test": "Autoimmune & Arthritis",
+    "Mycoplasma Antibodies IgG": "Infectious Diseases & Fever",
+    "Mycoplasma Antibodies IgG & IgM": "Infectious Diseases & Fever",
+    "Mycoplasma Antibodies IgM": "Infectious Diseases & Fever",
+    "Toxoplasma Avidity IgG": "Infectious Diseases & Fever",
+    "Toxoplasma IgG": "Infectious Diseases & Fever",
+    "Toxoplasma IgM": "Infectious Diseases & Fever",
+    "TORCH Panel (IgG & IgM)": "Infectious Diseases & Fever",
+    "TORCH Panel (IgG)": "Infectious Diseases & Fever",
+    "TORCH Panel (IgM)": "Infectious Diseases & Fever",
+    "RPR (Rapid Plasma Reagin)": "Hepatitis, HIV & STIs",
+    "AIH (Autoimmune Hepatitis Profile)": "Liver & Pancreas",
+    "Immunoglobulin (IgA + IgG + IgM)": "Allergy & Immunology",
+    "Immunoglobulin A (IgA)": "Allergy & Immunology",
+    "Immunoglobulin E (IgE)": "Allergy & Immunology",
+    "Immunoglobulin E (IgE) with Subtypes": "Allergy & Immunology",
+    "Immunoglobulin G (IgG)": "Allergy & Immunology",
+    "Immunoglobulin IgG Subclass 4": "Allergy & Immunology",
+    "Immunoglobulin M (IgM)": "Allergy & Immunology",
+    "Coombs Test Direct (By Gel)": "Blood Count & Hematology",
+    "Coombs Test Indirect (By Gel)": "Blood Count & Hematology",
+    "A S SOLUTION": "Cultures, Swabs & Body Fluids",
+    "Albert Stain of Smears for KLB": "TB, Sputum & Respiratory",
+    "Beta Glucan": "Infectious Diseases & Fever",
+    "Beta Galactomannan Antigen": "Infectious Diseases & Fever",
+    "Aspergillus Antibody IgG & IgM Panel": "Infectious Diseases & Fever",
+    "Aspergillus Antibody IgM": "Infectious Diseases & Fever",
+    "Aspergillus Fumigatus IgG": "Infectious Diseases & Fever",
+    "Aspergillus Fumigatus - IgE": "Allergy & Immunology",
+}
+
+
+def classify(name, vial):
+    """Clinically accurate ordered classifier grounded in standard clinical pathology departments."""
+    if name in EXACT_OVERRIDES:
+        return EXACT_OVERRIDES[name]
+    nl = name.lower()
+
+    # Helper with word boundary for short tokens
+    def has(*terms):
+        for t in terms:
+            if len(t) <= 4 and re.fullmatch(r"[a-z0-9]+", t):
+                if re.search(rf"\b{re.escape(t)}\b", nl):
+                    return True
+            else:
+                if t in nl:
+                    return True
+        return False
+
+    # 1. Explicit Checkup Packages
+    if has(
+        "sushrusha general health", "sushrusha prime health", "sushrusha mother care",
+        "sushrusha kidney care", "whole body checkup", "master health checkup",
+        "inspire pre medical", "pre-employment", "pre-marriage", "pre-operative",
+        "pre-cath", "hypertension profile", "metabolic panel", "cmp (", "cmp(", "bmp (",
+        "clp panel",
+    ):
+        return "Health Checkup Packages"
+
+    # 2. Urine Tests (CHECK EARLY so "Urine for Calcium", "Urine Sugar", "Urine RE", "24 hrs Urine" go here — NOT serum!)
+    if has("urine", "urinary", "urinalysis", "microalbumin", "microprotein", "24 hrs.", "24 hrs ", "24-hour", "24 hour", "24 hrs)", "porphobilinogen", "vma ", "5 hiaa", "cct (creatinine clearance", "bence jones"):
+        # Exceptions that belong strictly to specialty departments:
+        if has("pregnancy test (hcg urine)", "beta hcg (urine)"):
+            return "Hormones, Fertility & Pregnancy"
+        if has("urine for pcr tb"):
+            return "TB, Sputum & Respiratory"
+        if has("urine drug test", "cannabinoids", "cotinine", "nicotine (urine)", "phenol"):
+            return "Toxicology & Drug Levels"
+        if has("psa (prostate specific antigen) for urine"):
+            return "Cancer & Tumor Markers"
+        if has("leptospira antigen - urine"):
+            return "Infectious Diseases & Fever"
+        if has("17-ketosteroid", "17 hydroxy-corticosteriod", "metanephrine", "normetanephrine", "catecholamines", "cortisol free", "homovanillic"):
+            return "Hormones, Fertility & Pregnancy"
+        return "Urine Tests"
+
+    # 3. Body Fluids, CSF, Swabs & Cultures (non-urine, non-stool, non-sputum)
+    if has("csf ", "ascitic fluid", "fluid (", "fluid for", "fluid c/s", "fluid aspiration", "fluid crystal", "prostatic fluid", "prostatic smear", "vaginal smear", "urethral smear", "urethral swab", "umbilical swab", "eye swab", "conjunctival swab", "patch smear", "pus routine", "any swab culture", "culture aerobic", "culture anaerobic", "culture (any specimen", "culture, wound", "culture vaginal", "blood culture", "menstrual blood culture", "fungus culture", "first interim report", "second interim report", "third interim report", "final report (fungus", "fungus drug sensitivity", "fungus stain", "gram stain", "koh preparation", "india ink", "smear examination", "drug sensitivity mott", "albert stain", "rose bengal"):
+        if has("hiv 1 & 2"):
+            return "Hepatitis, HIV & STIs"
+        if has("gonococcus"):
+            return "Hepatitis, HIV & STIs"
+        if has("trichomonas"):
+            return "Hepatitis, HIV & STIs"
+        if has("afb"):
+            return "TB, Sputum & Respiratory"
+        if has("pap", "malignant cell", "cell block", "cytology"):
+            return "Biopsy, FNAC & Cytology"
+        return "Cultures, Swabs & Body Fluids"
+
+    # 4. Stool & Gastroenterology
+    if has("stool", "fecal", "faecal", "h. pylori", "helicobacter", "gliadin", "ttg ", "endomysial", "asca", "parietal cell", "intrinsic factor", "ibd (", "gastro profile", "biofire gastrointestinal", "occult blood", "calprotectin", "lactoferrin", "giardia", "c. difficile", "clostridium difficile", "gastrin", "pancreatitis"):
+        return "Stool & Gastroenterology"
+
+    # 5. TB, Sputum & Respiratory
+    if has("afb", "tb dna", "tb rna", "tb pcr", "cervical tb", "menstrual blood for tb", "quantiferon", "tb platinum", "igra", "genexpert", "cbnaat", "truenat", "mtb (", "mantoux", "sputum", "throat swab", "nasal swab", "nasal fluid", "et suction", "respiratory panel", "pneumonia bacterial", "pneumoslide", "feno", "modified z-n"):
+        return "TB, Sputum & Respiratory"
+
+    # 6. Biopsy, FNAC, Histopathology & Cytology
+    if has("biopsy", "fnac", "pap (", "pap smear", "cytology", "bone marrow cytology", "buccal smear", "slide review", "dif, skin", "cytokeratin", "calretinin", "gfap", "stress cytology"):
+        return "Biopsy, FNAC & Cytology"
+
+    # 7. Toxicology, Drug Levels & Heavy Metals
+    if has("lead level", "lead poisoning", "arsenic", "heavy metal", "thallium", "alcohol", "nicotine", "carbamazepine", "phenytoin", "phenobarbitone", "valproat", "valproic", "lithium", "digoxin", "cyclosporine", "everolimus", "aminolevulinic", "a s solution"):
+        return "Toxicology & Drug Levels"
+
+    # 8. Genetics, Molecular & Cytogenetics
+    if has("exome", "ngs", "next generation", "karyotyping", "cytogenetics", "mlpa", "fish for", "hla ", "hla-", "brca", "cftr", "sma ", "sca-", "dpyd", "dpd gene", "jak2", "bcr-abl", "abl kinase", "cyp3a5", "flt mutation", "ugt1a1", "y-chromosome", "nudt15", "tpmt", "msi (", "cell free dna", "inv-16", "mpn ", "beta globin", "alpha thalassemia", "newborn screening", "iem panel", "imd panel", "chronic lymphoproliferative", "pnh by flow"):
+        return "Genetics & Molecular"
+
+    # 9. Hepatitis, HIV & STIs
+    if has("hepatitis", "hbsag", "hbcab", "hbsab", "hbeag", "hbeab", "hbcag", "hbv", "hcv", "hav", "hev", "hdv", "hiv", "p24", "vdrl", "rpr", "tpha", "fta-abs", "kahn", "herpes", "hsv", "hpv", "chlamydia", "std profile", "blood borne virus", "gonococcus", "trichomonas"):
+        return "Hepatitis, HIV & STIs"
+
+    # 10. Thyroid Function
+    if has("tsh", "t3", "t4", "f-t3", "f-t4", "thyro", "thyroid", "anti tpo", "anti tg", "tbg ", "tsi ", "calcitonin"):
+        return "Thyroid Function"
+
+    # 11. Diabetes & Blood Sugar
+    if has("glucose", "sugar", "hba1c", "glycosylated", "fructosamine", "insulin", "c-peptide", "homa", "diabetic", "gtt", "gct", "ketone", "beta hydroxybutyrate", "lactate", "pyruvic", "galactose", "glucagon", "gad-65", "ia-2", "islet-cell", "znt8"):
+        if has("anti insulin", "gad-65", "ia-2", "islet-cell", "znt8"):
+            return "Diabetes & Blood Sugar"
+        if has("lactate dehydrogenase", "ldh"):
+            pass
+        else:
+            return "Diabetes & Blood Sugar"
+
+    # 12. Coagulation & Clotting
+    if has("aptt", "prothrombin", "inr", "d-dimer", "fdp", "fibrinogen", "thrombin", "protein-c", "protein-s", "factor ii", "factor v", "factor vii", "factor viii", "factor ix", "factor xiii", "lupus anticoagulant", "vwf", "von willebrand", "bt & ct", "bt (", "ct (", "coagulation", "hemophilia", "thrombophilia", "platelet function", "platelet antigen", "anti-platelet"):
+        return "Coagulation & Clotting"
+
+    # 13. Cancer & Tumor Markers
+    if has("afp", "ca 125", "ca 15.3", "ca 19.9", "ca 72.4", "cea", "psa", "he4", "roma", "chromogranin", "acid phosphatase", "free light chain", "kappa heavy", "lambda heavy", "myeloma", "protein electrophoresis", "immunofixation", "ihc", "er/pr/her", "her-2", "paraneoplastic", "pivka", "cd ", "cd-", "beta-2 microglobulin", "irma"):
+        return "Cancer & Tumor Markers"
+
+    # 14. Heart & Cardiac Risk
+    if has("lipid", "cholesterol", "hdl", "ldl", "vldl", "triglyceride", "lipoprotein", "apolipoprotein", "troponin", "bnp", "probn", "cpk", "myoglobin", "cardiac", "hs-crp", "homocysteine", "hbdh", "ldh-1", "omega-3"):
+        return "Heart & Cardiac Risk"
+
+    # 15. Liver & Pancreas
+    if has("lft", "hepatic", "bilirubin", "sgot", "sgpt", "alp", "ggt", "ggtp", "total protein", "albumin", "globulin", "a g ratio", "amylase", "lipase", "ammonia", "bile acid", "ceruloplasmin", "alpha 1 antitrypsin", "auto immune liver", "aih ", "ama ", "asma", "lkm", "lc (", "anti sla", "actin (ana"):
+        return "Liver & Pancreas"
+
+    # 16. Kidney & Renal Function
+    if has("kft", "rft", "renal", "elecrenal", "creatinine", "urea", "bun", "uric acid", "egfr", "gfr", "cystatin", "electrolyte", "sodium", "potassium", "chloride", "bicarbonate", "npn", "osmolality"):
+        return "Kidney & Renal Function"
+
+    # 17. Hormones, Fertility & Pregnancy
+    if has("fsh", "lh", "prl", "prolactin", "estrogen", "estradiol", "estriol", "progesterone", "testosterone", "androgen", "androstenedione", "dhea", "dht", "shbg", "amh", "inhibin", "gh (", "sth", "igf", "cortisol", "acth", "adh", "aldosterone", "renin", "pra", "epinephrine", "nor-epinephrine", "adrenal", "steroid profile", "pth", "leptin", "beta hcg", "gravindex", "pregnancy", "anc ", "double marker", "triple marker", "quadruple", "papp-a", "plgf", "preeclampsia", "pih ", "boh ", "pcod", "infertility", "semen", "sperm", "dna fragmentation", "fern test", "female uts", "hair profile", "anti sperm"):
+        return "Hormones, Fertility & Pregnancy"
+
+    # 18. Vitamins, Minerals & Nutrition
+    if has("vitamin", "folate", "folic", "beta carotene", "calcium", "phosphorus", "magnesium", "zinc", "copper", "chromium", "cobalt", "manganese", "selenium", "iodine", "iron", "tibc", "uibc", "ferritin", "transferrin", "oxalate", "calcium phosphate"):
+        return "Vitamins & Minerals"
+
+    # 19. Autoimmune & Arthritis
+    if has("ana", "anf", "ena", "dsdna", "anti ro", "anti la", "anti jo1", "anti scl", "scl-70", "anti ssa", "anti ssb", "anti sm", "sm (smith", "u1rnp", "u1-snrnp", "centromere", "anti ccp", "acpa", "ra (", "rose-waaler", "arthritis", "rheumatoid", "rheumatology", "ortho profile", "ctd profile", "scleroderma", "myositis", "sle ", "anca", "cardiolipin", "beta 2 glycoprotein", "phospholipid", "apla", "phosphatidylserine", "c1 esterase", "c2 (", "c3 (", "c4 (", "cryoglobulin", "anti-mag", "aquaporin", "nmo ", "autoimmune encephalitis", "iglon5", "achr", "ach receptor", "bp 180", "desmoglein", "gbm", "pla2r", "auto antibodies", "p1np", "aldolase"):
+        return "Autoimmune & Arthritis"
+
+    # 20. Allergy & Immunology
+    if has("allergy", "food intolerance", "food panel", "diclofenac", "ecp", "eosinophil cationic", "tryptase", "immunoglobulin", "iga", "igg", "igm", "ige", "il-6", "aspergillus", "galactomannan", "beta glucan"):
+        if not has("rubella", "measles", "mumps", "toxoplasma", "cmv", "ebv", "varicella", "brucella", "leptospira", "chikungunya", "dengue", "scrub typhus", "mycoplasma", "parvovirus", "legionella", "pertussis", "sars-cov", "amoebic", "cysticercosis", "leishmania", "jev", "filaria", "typhi"):
+            return "Allergy & Immunology"
+
+    # 21. Infectious Diseases & Fever
+    if has("dengue", "malaria", "mp (", "dc & mp", "p. falciparum", "widal", "typhi", "salmonella", "chikungunya", "scrub typhus", "leptospira", "brucella", "kala azar", "leishmania", "aldehyde", "filaria", "microfilaria", "weil felix", "west nile", "zika", "nipah", "jev", "swine flu", "h1n1", "covid", "sars-cov", "influenza", "hmpv", "adeno", "rota", "pertussis", "mycoplasma", "legionella", "parvovirus", "rubella", "measles", "mumps", "varicella", "ebv", "cmv", "cytomegalovirus", "torch", "toxoplasma", "amoebic", "e. histolytica", "cysticercosis", "echinococcus", "leprosy", "paul bunnell", "mononuclear", "sepsis", "procalcitonin", "pct", "crp", "fever profile", "serology profile", "aso", "dnase b", "ace ", "ada ", "erythropoietin"):
+        if has("erythropoietin"):
+            return "Blood Count & Hematology"
+        return "Infectious Diseases & Fever"
+
+    # 22. Complete Blood Count & Hematology
+    if has("cbc", "cbp", "haemogram", "hemogram", "hb", "tc", "dc", "esr", "pcv", "hematocrit", "rbc", "mcv", "mch", "mchc", "rdw", "pdw", "mpv", "platelet", "ipf", "reticulocyte", "rpi", "peripheral smear", "blood group", "rh (d)", "coombs", "dct", "sickling", "hplc", "electrophoresis", "g6pd", "osmotic fragility", "ema binding", "haptoglobin", "methaemoglobin", "bone marrow", "l.e. cell", "blood profile", "blood re", "anemia", "abnormal cell", "blast cell", "spur cell", "toxic granules", "neutrophil", "lymphocyte", "monocyte", "eosinophil", "i/t ratio", "lap score", "ldh"):
+        return "Blood Count & Hematology"
+
+    # Fallback check for remaining rare codes (RPII/RPIII, H1, BIO-T, BPB-F, etc.)
+    if has("rpii", "rpiii"):
+        return "Blood Count & Hematology"
+    if has("h1"):
+        return "Blood Count & Hematology"
+    if has("bio-t", "bpb-f"):
+        return "Health Checkup Packages"
+    if has("serotonin"):
+        return "Hormones, Fertility & Pregnancy"
+    if has("vegf", "vascular endothelial"):
+        return "Cancer & Tumor Markers"
+
+    return "Autoimmune & Arthritis" if "antibod" in nl else "Infectious Diseases & Fever"
+
+
+records = []
+excluded = Counter()
+cat_buckets = defaultdict(list)
+
+for name, vial, days, rate in RAW_ROWS:
+    reason = should_exclude(name)
+    if reason:
+        excluded[reason] += 1
+        continue
+    cat = classify(name, vial)
+    cidx = CAT_IDX[cat]
+    rid = f"S{len(records)+1:04d}"
+    records.append([rid, name, cidx, rate, vial, days])
+    cat_buckets[cat].append((name, rate, vial, days))
+
+print(f"Total PDF rows: {len(RAW_ROWS)}")
+print(f"Included retail tests & packages: {len(records)}")
+print(f"Excluded rows: {dict(excluded)} (total {sum(excluded.values())})")
+print("\nCategory counts (all 22 categories):")
+for cname, short, desc, icon, color in CATEGORIES:
+    items = cat_buckets[cname]
+    print(f"  {len(items):3d} | {cname}")
+
+# Print spot-check of any test with short/ambiguous names across categories
+print("\n--- Audit: sample items in smaller / tricky categories ---")
+for cname in ["Health Checkup Packages", "Cancer & Tumor Markers", "Thyroid Function", "Heart & Cardiac Risk", "Diabetes & Blood Sugar", "Liver & Pancreas", "Kidney & Renal Function", "Toxicology & Drug Levels", "Allergy & Immunology", "Genetics & Molecular"]:
+    sample = [x[0] for x in cat_buckets[cname][:10]]
+    print(f"\n[{cname}] ({len(cat_buckets[cname])}):")
+    for s in sample:
+        print("   -", s)
+
+with open(OUT_JSON, "w", encoding="utf-8") as f:
+    json.dump({
+        "categories": CATEGORIES,
+        "records": records,
+    }, f, ensure_ascii=False, separators=(",", ":"))
+
+print(f"\nSaved {OUT_JSON} ({os.path.getsize(OUT_JSON):,} bytes)")

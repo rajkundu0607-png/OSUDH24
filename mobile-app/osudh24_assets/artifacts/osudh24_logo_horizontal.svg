@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 96" width="1104" height="288" role="img" aria-label="Osudh24 Logo">
+  <g transform="translate(2, 2)">
+    <rect x="2" y="6" width="82" height="82" rx="22" fill="#2255a6"/>
+    <circle cx="39" cy="51" r="20.5" fill="none" stroke="#ffffff" stroke-width="8.5"/>
+    <line x1="39" y1="51" x2="39" y2="38" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="39" y1="51" x2="50" y2="51" stroke="#86efac" stroke-width="4.8" stroke-linecap="round"/>
+    <circle cx="72" cy="20" r="15" fill="#0f8d45" stroke="#ffffff" stroke-width="4"/>
+    <rect x="69" y="12.5" width="6" height="15" rx="1.8" fill="#ffffff"/>
+    <rect x="64.5" y="17" width="15" height="6" rx="1.8" fill="#ffffff"/>
+    <text x="104" y="53" font-family="'Liberation Sans', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.8" fill="#12284c">Osudh<tspan fill="#0f8d45">24</tspan></text>
+    <text x="106" y="76" font-family="'Liberation Sans', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="2.4" fill="#64748b">24×7 HEALTH &amp; PHARMACY</text>
+  </g>
+</svg>

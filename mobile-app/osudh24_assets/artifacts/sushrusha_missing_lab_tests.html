@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sushrusha vs. Apollo 24|7 — Missing Lab Tests &amp; Gap Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 12mm 13mm 12mm;
+    @bottom-left {
+      content: "Sushrusha (Phylax) vs. Apollo 24|7 Gap Report · Osudh24";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 7.4pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 7.4pt;
+      color: #6b7280;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    font-size: 8.1pt;
+    line-height: 1.38;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #2757bd 72%, #3b6fd8 100%);
+    color: #ffffff;
+    padding: 13px 18px;
+    border-radius: 12px;
+    margin-bottom: 9px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-accent {
+    position: absolute;
+    right: -28px;
+    top: -28px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(249, 115, 22, 0.24);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: #f97316;
+    color: #ffffff;
+    font-size: 6.8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    margin-bottom: 7px;
+  }
+
+  .hero h1 {
+    font-size: 18pt;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #ffedd5;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 8.4pt;
+    color: #dbeafe;
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    font-size: 7.4pt;
+    color: #eff6ff;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+
+  .kpi {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 6px 9px;
+    background: #f8fafc;
+    break-inside: avoid;
+  }
+
+  .kpi.alert {
+    background: #fff7ed;
+    border-color: #fed7aa;
+  }
+
+  .kpi-num {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #2757bd;
+    line-height: 1.1;
+  }
+
+  .kpi.alert .kpi-num {
+    color: #ea580c;
+  }
+
+  .kpi-label {
+    font-size: 6.9pt;
+    color: #4b5563;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  .summary-box {
+    background: #f0f5ff;
+    border: 1px solid #c7d7f7;
+    border-left: 4px solid #2757bd;
+    border-radius: 0 8px 8px 0;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 7.7pt;
+    break-inside: avoid;
+  }
+
+  h2 {
+    font-size: 10.8pt;
+    font-weight: 800;
+    color: #1e3a8a;
+    border-bottom: 2px solid #2757bd;
+    padding-bottom: 2.5px;
+    margin: 9px 0 5px 0;
+    break-after: avoid;
+  }
+
+  h2 .num {
+    display: inline-block;
+    background: #2757bd;
+    color: #ffffff;
+    font-size: 8pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  h2 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #ea580c;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3px 0 7px 0;
+    font-size: 7.25pt;
+    line-height: 1.32;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  th {
+    background: #1e40af;
+    color: #ffffff;
+    text-align: left;
+    padding: 4px 6.5px;
+    font-weight: 700;
+    font-size: 7pt;
+    letter-spacing: 0.02em;
+    border: 1px solid #1e40af;
+  }
+
+  th.center, td.center {
+    text-align: center;
+  }
+
+  td {
+    padding: 3.4px 6.5px;
+    border: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 6.4pt;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill-red {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .pill-orange {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+
+  .pill-blue {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .pill-slate {
+    background: #f1f5f9;
+    color: #334155;
+  }
+
+  .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 11px;
+    background: #ffffff;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+
+  .card.soft-orange {
+    background: #fff7ed;
+    border-color: #fed7aa;
+  }
+
+  .card.soft-blue {
+    background: #f0f5ff;
+    border-color: #c7d7f7;
+  }
+
+  .card-title {
+    font-size: 8.6pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 4px;
+  }
+
+  .card.soft-orange .card-title {
+    color: #c2410c;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3.5px;
+    margin-top: 4px;
+  }
+
+  .chip {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 6.9pt;
+    font-weight: 600;
+  }
+
+  .checklist {
+    margin: 4px 0 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .checklist li {
+    margin-bottom: 4px;
+    padding-left: 16px;
+    position: relative;
+    font-size: 7.6pt;
+  }
+
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 0;
+    top: -0.5px;
+    font-weight: 700;
+    color: #ea580c;
+    font-size: 9pt;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+
+  .small {
+    font-size: 7pt;
+    color: #4b5563;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7pt;
+    background: #f1f5f9;
+    padding: 0.5px 3px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-accent"></div>
+  <div class="hero-badge">Lab Onboarding Gap Report</div>
+  <h1>Missing Lab Tests in <em>Sushrusha</em> vs. Apollo 24|7</h1>
+  <p>Exact audit of missing individual tests, radiology/imaging, packaged health checkups, and parameter ambiguities to resolve with Sushrusha (A Unit of Phylax) Diagnostic Centre.</p>
+  <div class="meta-strip">
+    <div><strong>Reference Sheet:</strong> Sushrusha Price List (21.05.2026 · 8 pages)</div>
+    <div><strong>Benchmark:</strong> Apollo 24|7 Lab Tests (apollo247.com/lab-tests)</div>
+    <div><strong>Prepared:</strong> 29 Dec 2026</div>
+  </div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="kpi-row">
+  <div class="kpi alert">
+    <div class="kpi-num">1</div>
+    <div class="kpi-label">Missing Blood Test</div>
+  </div>
+  <div class="kpi alert">
+    <div class="kpi-num">3</div>
+    <div class="kpi-label">Missing Imaging Modalities</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num">11+</div>
+    <div class="kpi-label">Missing Package Categories</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num">5</div>
+    <div class="kpi-label">Items to Clarify / Confirm</div>
+  </div>
+</div>
+
+<div class="summary-box">
+  <strong>Bottom Line:</strong> Virtually <strong>every core individual blood &amp; urine test</strong> from Apollo 24|7 is already present in Sushrusha's PDF. The gaps are limited to <strong>1 specialized blood marker (<code>Lp-PLA2</code>)</strong>, <strong>radiology/imaging</strong> (pathology-only list), <strong>consumer-ready bundled packages</strong>, and a few <strong>naming/parameter ambiguities</strong>.
+</div>
+
+<!-- SECTION 1 -->
+<h2><span class="num">1</span> Missing Individual Lab Test &amp; <em>Imaging Services</em></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Missing Item</th>
+      <th class="center" style="width: 13%;">Type</th>
+      <th class="center" style="width: 11%;">Status</th>
+      <th style="width: 52%;">Notes &amp; Closest Existing Entry in Sushrusha PDF</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Lp-PLA2</strong><br><span class="small">Cardiovascular risk marker</span></td>
+      <td class="center">Blood Test</td>
+      <td class="center"><span class="pill pill-red">Missing</span></td>
+      <td>Featured on Apollo's Lab Tests diagnostics banner. Not present on Sushrusha pp. 5–6 (only <code>Lipoprotein (A)</code> at ₹700 is listed on p.5).</td>
+    </tr>
+    <tr>
+      <td><strong>X-Ray</strong></td>
+      <td class="center">Radiology</td>
+      <td class="center"><span class="pill pill-red">Missing</span></td>
+      <td>Sushrusha PDF is pathology-only; no X-Ray / digital radiography rate card included.</td>
+    </tr>
+    <tr>
+      <td><strong>CT Scan</strong></td>
+      <td class="center">Radiology</td>
+      <td class="center"><span class="pill pill-red">Missing</span></td>
+      <td>No diagnostic CT Scan rates. Only biopsy procedure <code>CT Guided FNAC</code> (₹8,500, p.3) appears.</td>
+    </tr>
+    <tr>
+      <td><strong>Ultrasound (USG)</strong></td>
+      <td class="center">Radiology</td>
+      <td class="center"><span class="pill pill-red">Missing</span></td>
+      <td>No routine USG rates. Only biopsy procedure <code>FNAC USG Guided</code> (₹2,600, p.4) appears.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 2 -->
+<h2><span class="num">2</span> Missing Packaged Categories &amp; <em>Health Checkup Bundles</em></h2>
+<p class="small" style="margin-bottom:5px;">Individual component tests exist in most cases, but Sushrusha's PDF has <strong>no ready-to-book bundled SKU</strong> for these Apollo 24|7 categories/packages:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 26%;">Apollo Category / Package</th>
+      <th class="center" style="width: 12%;">Status</th>
+      <th style="width: 62%;">What Exists in Sushrusha PDF Instead</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Senior Citizen Package</strong></td>
+      <td class="center"><span class="pill pill-red">No Package</span></td>
+      <td>None listed. Must be curated/bundled from existing geriatric markers.</td>
+    </tr>
+    <tr>
+      <td><strong>Tax Saver (Sec. 80D) Package</strong></td>
+      <td class="center"><span class="pill pill-red">No Package</span></td>
+      <td>None listed. Popular annual preventive upsell category on Apollo.</td>
+    </tr>
+    <tr>
+      <td><strong>Men's Health / Full Body — Male</strong></td>
+      <td class="center"><span class="pill pill-orange">Partial</span></td>
+      <td>No Men's Wellness or Male Full Body package; only <code>Male Infertility Profile</code> (₹6,500, p.5) and standalone <code>PSA</code> (₹500, p.6).</td>
+    </tr>
+    <tr>
+      <td><strong>Full Body Wellness — Female</strong></td>
+      <td class="center"><span class="pill pill-orange">Partial</span></td>
+      <td>Has <code>SUSHRUSHA MOTHER CARE</code> (₹3,000, p.7), <code>PCOD profile</code> (₹3,200, p.6), and <code>FEMALE UTS PROFILE</code> (₹3,550, p.3) — no general Female Full Body package.</td>
+    </tr>
+    <tr>
+      <td><strong>Weight Management Package</strong></td>
+      <td class="center"><span class="pill pill-red">No Package</span></td>
+      <td>No bundled weight/metabolic screening SKU.</td>
+    </tr>
+    <tr>
+      <td><strong>Immunity Panel / Package</strong></td>
+      <td class="center"><span class="pill pill-red">No Package</span></td>
+      <td>Only standalone markers (<code>Immunoglobulins</code>, <code>Vitamin D</code>, <code>CRP</code>, etc.).</td>
+    </tr>
+    <tr>
+      <td><strong>Stress Panel / Package</strong></td>
+      <td class="center"><span class="pill pill-red">No Package</span></td>
+      <td>Only individual <code>Cortisol</code> tests (Morning/Evening/Random/24h, p.2). <em>Note: <code>STRESS CYTILOGY</code> (₹10,500, p.7) is cytology, not a stress hormone panel.</em></td>
+    </tr>
+    <tr>
+      <td><strong>Cancer Screening Bundle</strong></td>
+      <td class="center"><span class="pill pill-orange">Individual Only</span></td>
+      <td>All key tumor markers exist separately (<code>AFP</code>, <code>CA 125</code>, <code>CA 15.3</code>, <code>CA 19.9</code>, <code>CA 72.4</code>, <code>CEA</code>, <code>PSA</code>, <code>HE4</code>, <code>ROMA</code>, <code>BRCA 1&amp;2</code>), but no screening bundle.</td>
+    </tr>
+    <tr>
+      <td><strong>Lung Health Wellness Panel</strong></td>
+      <td class="center"><span class="pill pill-orange">Partial</span></td>
+      <td>Only infectious/molecular panels (<code>Respiratory Panel BioFire</code> ₹14,500, <code>Swab PCR</code> ₹8,500, <code>Pneumonia Bacterial Panel</code> ₹4,100, <code>FeNO</code> ₹2,200).</td>
+    </tr>
+    <tr>
+      <td><strong>Bone &amp; Joint Named Panel</strong></td>
+      <td class="center"><span class="pill pill-orange">Different Name</span></td>
+      <td>Covered loosely via <code>Ortho Profile</code> (₹800), <code>Arthritis Profile</code> (₹1,800), <code>Rheumatoid Arthritis Panel</code> (₹2,200), <code>Calcium</code>, <code>Vit D</code>, and <code>P1NP</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Corporate Wellness Packages</strong></td>
+      <td class="center"><span class="pill pill-orange">LIC Only</span></td>
+      <td>Only corporate <code>LIC *</code> rate lines (p.5) and <code>Pre-employment health checkup</code> (₹4,999 / ₹1,800, p.6).</td>
+    </tr>
+    <tr>
+      <td><strong>Branded Tiered Bundles &amp; Smart Reports</strong></td>
+      <td class="center"><span class="pill pill-red">Missing</span></td>
+      <td>No Apollo-equivalent tiers (<em>Good Health Gold, Prime, Xpert Annual, Platinum, Festive Ready, Healthy 2024, ProHealth</em>), no <em>Fasting &amp; PP Sugar</em> combo, and no <strong>Smart Reports</strong>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- PAGE 2 -->
+<h2 class="page-break"><span class="num">3</span> Ambiguities &amp; <em>Parameter Gaps to Verify</em></h2>
+<p class="small" style="margin-bottom:5px;">These items appear in Sushrusha's PDF, but require confirmation from the lab before listing them in <strong>Osudh24</strong>:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 26%;">Apollo Test / Package</th>
+      <th style="width: 31%;">Sushrusha Entry (Page · Rate)</th>
+      <th style="width: 43%;">What Needs Confirmation From Sushrusha</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>KFT with Electrolytes</strong><br><span class="small">14 parameters</span></td>
+      <td><code>KFT</code> (p.5 · ₹1,400)<br><code>KFT-II</code> (p.5 · ₹1,000)<br><code>RFT-I / RFT-II</code> (p.6 · ₹850 / ₹1,510)<br><code>Elecrenal Profile</code> (p.3 · ₹950)<br><code>Electrolyte Profile</code> (p.3 · ₹600)</td>
+      <td>Confirm which exact panel includes serum electrolytes (<code>Na</code>, <code>K</code>, <code>Cl</code>, <code>HCO3</code>) alongside Urea, Creatinine &amp; Uric Acid.</td>
+    </tr>
+    <tr>
+      <td><strong>C-Peptide Fasting</strong><br><span class="small">1 parameter</span></td>
+      <td><code>C-Peptide Level</code> (p.2 · ₹700)<br><code>C-Peptide Post Prandial</code> (p.2 · ₹700)</td>
+      <td>Confirm <code>C-Peptide Level</code> can be billed/reported as <strong>Fasting C-Peptide</strong> when drawn after 10–12 hr fast.</td>
+    </tr>
+    <tr>
+      <td><strong>HOMA Glucose</strong><br><span class="small">5 parameters (Platinum panel)</span></td>
+      <td><code>Homa</code> (₹900), <code>Homa B</code> (₹900), <code>Homa IR</code> (₹900), <code>Homa IR &amp; Homa B profile</code> (p.4 · ₹1,000)</td>
+      <td>Request exact list of sub-markers inside <code>Homa IR &amp; Homa B profile</code> to confirm parity with Apollo's 5-parameter HOMA panel.</td>
+    </tr>
+    <tr>
+      <td><strong>Hairfall Check Advance Female</strong><br><span class="small">60 parameters</span></td>
+      <td><code>Hair Profile</code> (p.4 · ₹3,800)</td>
+      <td>No parameter breakdown or gender split in PDF. Request full test list inside <code>Hair Profile</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Existing Checkup Packages</strong><br><span class="small">6 ready packages</span></td>
+      <td><code>Master Health</code> (₹1,600), <code>General Health</code> (₹1,999), <code>Whole Body Panel 1</code> (₹1,999), <code>Kidney Care</code> (₹2,000), <code>Prime Health</code> (₹2,999), <code>Mother Care</code> (₹3,000)</td>
+      <td>PDF lists only package names &amp; prices. Obtain the <strong>complete sub-test parameter sheet, fasting rule, and sample vials</strong> for each package.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 4 -->
+<h2><span class="num">4</span> Confirmed Present — <em>All Core Apollo Individual Tests</em></h2>
+<div class="card soft-blue">
+  <div class="card-title">Already Available in Sushrusha PDF (No Gap)</div>
+  <p class="small" style="margin-bottom:4px;">Every flagship standalone blood &amp; urine test highlighted on Apollo 24|7 is already present in Sushrusha's price list:</p>
+  <div class="chips">
+    <span class="chip">CBC (₹450)</span>
+    <span class="chip">HbA1c (₹600)</span>
+    <span class="chip">FBS / Glucose Fasting (₹70)</span>
+    <span class="chip">PPBS / Glucose PP (₹70)</span>
+    <span class="chip">Lipid Profile (₹750)</span>
+    <span class="chip">LFT (₹700)</span>
+    <span class="chip">KFT (₹1,400)</span>
+    <span class="chip">Creatinine (₹200)</span>
+    <span class="chip">Urine RE (₹150)</span>
+    <span class="chip">TSH 3rd Gen (₹300)</span>
+    <span class="chip">T3 / T4 / Free T3 / Free T4</span>
+    <span class="chip">Thyroid Profile (₹600)</span>
+    <span class="chip">CRP (₹350)</span>
+    <span class="chip">Insulin Fasting (₹600)</span>
+    <span class="chip">C-Peptide (₹700)</span>
+    <span class="chip">Vitamin B12 (₹1,000)</span>
+    <span class="chip">Vitamin D3 25-OH (₹1,200)</span>
+    <span class="chip">Urinary ACR (₹550)</span>
+    <span class="chip">eGFR (₹300)</span>
+    <span class="chip">Haemoglobin Hb% (₹60)</span>
+    <span class="chip">LDH (₹400)</span>
+    <span class="chip">Blood Group &amp; Rh (₹120)</span>
+    <span class="chip">Beta hCG (₹700)</span>
+    <span class="chip">Iron Profile (₹1,300)</span>
+    <span class="chip">Ferritin (₹600)</span>
+    <span class="chip">Dengue Profile (₹1,400)</span>
+    <span class="chip">Widal (₹150) / Typhi Dot (₹500)</span>
+    <span class="chip">Malaria MP (₹100)</span>
+    <span class="chip">PCOD Profile (₹3,200)</span>
+    <span class="chip">Pregnancy / ANC Profile</span>
+    <span class="chip">Double / Triple / Quadruple Marker</span>
+    <span class="chip">Hepatitis / HIV / STD Panels</span>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<h2><span class="num">5</span> Action Checklist for <em>Sushrusha Lab Onboarding</em></h2>
+<div class="card soft-orange">
+  <div class="card-title">Questions to Send to Sushrusha (Phylax) Before Going Live on Osudh24</div>
+  <ul class="checklist">
+    <li><strong>Add <code>Lp-PLA2</code>:</strong> Confirm whether <code>Lp-PLA2</code> can be outsourced/added, with vial type, report days, and B2B/retail rate.</li>
+    <li><strong>Radiology Tie-Up:</strong> Confirm whether Sushrusha also offers <strong>X-Ray, CT Scan, and Ultrasound</strong> on a separate rate card (or if Osudh24 needs a separate imaging partner).</li>
+    <li><strong>Package Parameter Sheets:</strong> Share exact included tests, fasting hours, sample vials, and TAT for all 6 ready health checkup packages (<em>Master, General, Whole Body Panel 1, Kidney Care, Prime, Mother Care</em>).</li>
+    <li><strong>Custom Osudh24 Bundles:</strong> Ask Sushrusha for discounted <strong>B2B/partner package rates</strong> to launch Osudh24 equivalents of <em>Senior Citizen, Tax Saver, Full Body Male/Female, Full Body Platinum (100+ params), Weight Management, Immunity, Stress,</em> and <em>Cancer Screening</em>.</li>
+    <li><strong>Clarify 4 Test Definitions:</strong> Confirm electrolyte inclusion in <code>KFT</code>/<code>Elecrenal</code>, fasting tagging for <code>C-Peptide</code>, sub-markers of <code>Homa IR &amp; Homa B profile</code>, and contents of <code>Hair Profile</code>.</li>
+    <li><strong>Clean Price-List Conflicts:</strong> Resolve duplicate rows (<code>HIV 1 RNA PCR</code> ₹4,500 vs ₹7,700; <code>VZV IgG</code> ₹1,500 vs ₹3,000; <code>Echinococcus</code> ₹1,850 vs ₹2,000) and remove internal/non-retail lines (<code>LIC *</code>, <code>gn</code>, <code>hx*</code>, <code>NN</code>, <code>Apollo Homecare</code>) plus embedded courier/collection surcharges.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <div class="card-title">Bonus Operational Note — Price Advantage Reference</div>
+  <p class="small" style="margin:0;">On the 9 core individual tests (<code>CBC, HbA1c, FBS, TSH, Thyroid Profile, Lipid, LFT, KFT, Urine RE</code>), Sushrusha's retail rates total <strong>₹5,020</strong> vs. Apollo 24|7 National <strong>₹5,751</strong> (<strong>₹731 / 12.7% cheaper</strong>). However, Apollo's <strong>Full Body Platinum</strong> bundle (<strong>₹3,779</strong> for 102 params) beats buying the same 18 panels à-la-carte at Sushrusha (<strong>~₹10,820</strong>) — confirming that negotiating bundled B2B checkup rates with Sushrusha is the highest-impact lever for Osudh24's launch.</p>
+</div>
+
+</body>
+</html>

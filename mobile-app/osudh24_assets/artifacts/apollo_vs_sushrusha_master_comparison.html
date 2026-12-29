@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Apollo 24|7 vs. Sushrusha (Phylax) — Master Lab Tests Comparison</title>
+<style>
+  @page {
+    size: A4;
+    margin: 10mm 11mm 12mm 11mm;
+    @bottom-left {
+      content: "Apollo 24|7 vs. Sushrusha (Phylax) Master Comparison · Osudh24";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 7pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 7pt;
+      color: #6b7280;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    font-size: 7.7pt;
+    line-height: 1.34;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2757bd 72%, #3b6fd8 100%);
+    color: #ffffff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    margin-bottom: 7px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-accent {
+    position: absolute;
+    right: -28px;
+    top: -28px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(249, 115, 22, 0.25);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: #f97316;
+    color: #ffffff;
+    font-size: 6.4pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+
+  .hero h1 {
+    font-size: 16.5pt;
+    font-weight: 800;
+    margin: 0 0 3px 0;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #ffedd5;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 7.8pt;
+    color: #dbeafe;
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    font-size: 7pt;
+    color: #eff6ff;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .kpi {
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    padding: 5px 8px;
+    background: #f8fafc;
+    break-inside: avoid;
+  }
+
+  .kpi.orange {
+    background: #fff7ed;
+    border-color: #fed7aa;
+  }
+
+  .kpi.blue {
+    background: #f0f5ff;
+    border-color: #c7d7f7;
+  }
+
+  .kpi-num {
+    font-size: 12.8pt;
+    font-weight: 800;
+    color: #2757bd;
+    line-height: 1.1;
+  }
+
+  .kpi.orange .kpi-num { color: #ea580c; }
+
+  .kpi-label {
+    font-size: 6.3pt;
+    color: #4b5563;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  h2 {
+    font-size: 10.4pt;
+    font-weight: 800;
+    color: #1e3a8a;
+    border-bottom: 2px solid #2757bd;
+    padding-bottom: 2px;
+    margin: 9px 0 5px 0;
+    break-after: avoid;
+  }
+
+  h2 .tag {
+    display: inline-block;
+    background: #2757bd;
+    color: #ffffff;
+    font-size: 7.4pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  h2 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #ea580c;
+  }
+
+  h3 {
+    font-size: 8.6pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 7px 0 3px 0;
+    break-after: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2px 0 5px 0;
+    font-size: 6.75pt;
+    line-height: 1.24;
+  }
+
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+
+  th {
+    background: #1e40af;
+    color: #ffffff;
+    text-align: left;
+    padding: 3.5px 5px;
+    font-weight: 700;
+    font-size: 6.5pt;
+    letter-spacing: 0.015em;
+    border: 1px solid #1e40af;
+  }
+
+  th.center, td.center { text-align: center; }
+  th.right, td.right { text-align: right; }
+
+  td {
+    padding: 2.3px 5px;
+    border: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  .pill {
+    display: inline-block;
+    font-size: 6pt;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .p-green { background: #dcfce7; color: #166534; }
+  .p-blue { background: #dbeafe; color: #1e40af; }
+  .p-orange { background: #ffedd5; color: #c2410c; }
+  .p-red { background: #fee2e2; color: #b91c1c; }
+  .p-slate { background: #f1f5f9; color: #334155; }
+
+  .save { color: #166534; font-weight: 700; }
+  .cost { color: #b91c1c; font-weight: 700; }
+  .muted { color: #6b7280; font-size: 6.35pt; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6.45pt;
+    background: #f1f5f9;
+    padding: 0.5px 2.5px;
+    border-radius: 3px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 7px 10px;
+    background: #ffffff;
+    break-inside: avoid;
+    margin-bottom: 7px;
+  }
+
+  .card.soft-blue { background: #f0f5ff; border-color: #c7d7f7; }
+  .card.soft-orange { background: #fff7ed; border-color: #fed7aa; }
+
+  .card-title {
+    font-size: 8.1pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 3px;
+  }
+
+  .card.soft-orange .card-title { color: #c2410c; }
+
+  ul {
+    margin: 2px 0 3px 0;
+    padding-left: 14px;
+    font-size: 7.15pt;
+  }
+
+  li { margin-bottom: 2.5px; }
+
+  .note {
+    font-size: 6.8pt;
+    color: #374151;
+    background: #fff7ed;
+    border-left: 3px solid #f97316;
+    padding: 5px 8px;
+    border-radius: 0 5px 5px 0;
+    margin: 5px 0 6px 0;
+    break-inside: avoid;
+  }
+
+  .page-break { page-break-before: always; }
+
+  .num-badge {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #f97316;
+    color: #ffffff;
+    font-size: 6.8pt;
+    font-weight: 800;
+    text-align: center;
+    line-height: 15px;
+    margin-right: 4px;
+  }
+
+  .checklist {
+    list-style: none;
+    padding-left: 0;
+    margin: 3px 0 0 0;
+  }
+
+  .checklist li {
+    padding-left: 14px;
+    position: relative;
+    margin-bottom: 3px;
+  }
+
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 0;
+    top: -0.5px;
+    color: #ea580c;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: HERO + KPIs + PART A (ALL 25 INDIVIDUAL TESTS) -->
+<div class="hero">
+  <div class="hero-accent"></div>
+  <div class="hero-badge">Master Comparison · Available &amp; Missing</div>
+  <h1>Apollo 24|7 vs. <em>Sushrusha</em> Lab Tests Comparison</h1>
+  <p>Complete test-by-test availability, pricing, vial types, turnaround times, missing items, package gaps, and Osudh24 launch recommendations.</p>
+  <div class="meta-strip">
+    <div><strong>Benchmark:</strong> apollo247.com/lab-tests</div>
+    <div><strong>Partner Sheet:</strong> Sushrusha (A Unit of Phylax) Price List · 21.05.2026 (8 pages)</div>
+    <div><strong>Prepared:</strong> 29 Dec 2026</div>
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi blue">
+    <div class="kpi-num">25 / 26</div>
+    <div class="kpi-label">Core Tests Available</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num">−₹731</div>
+    <div class="kpi-label">Sushrusha Core-9 Savings</div>
+  </div>
+  <div class="kpi orange">
+    <div class="kpi-num">1 + 3</div>
+    <div class="kpi-label">Missing Test + Imaging</div>
+  </div>
+  <div class="kpi orange">
+    <div class="kpi-num">₹7,041</div>
+    <div class="kpi-label">Apollo Platinum Bundle Edge</div>
+  </div>
+</div>
+
+<h2><span class="tag">A</span> Available Individual Blood &amp; Urine Tests — <em>25 Matched Tests</em></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Apollo 24|7 Test</th>
+      <th style="width: 17%;">Apollo Price / TAT</th>
+      <th style="width: 26%;">Sushrusha Exact Entry (Page)</th>
+      <th class="right" style="width: 10%;">Rate</th>
+      <th class="center" style="width: 11%;">Vial / Days</th>
+      <th style="width: 12%;">Status / Diff</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>CBC (Complete Blood Count)</strong> <span class="muted">(30p)</span></td>
+      <td>₹449 <span class="muted">(DEL: ₹399)</span> · 12h/10h</td>
+      <td><code>COMPLETE BLOOD COUNT (CBC)</code> <span class="muted">(p.2)</span></td>
+      <td class="right"><strong>₹450</strong><br><span class="muted">Haemo: ₹400</span></td>
+      <td class="center">EDTA · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="muted">+₹1 / DEL +₹51</span></td>
+    </tr>
+    <tr>
+      <td><strong>HbA1c</strong> <span class="muted">(3p)</span></td>
+      <td>₹689 <span class="muted">(DEL: ₹509)</span> · 10h</td>
+      <td><code>Glycosylated Haemoglobin - HbA1c</code> <span class="muted">(p.4)</span></td>
+      <td class="right"><strong>₹600</strong></td>
+      <td class="center">EDTA · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹89</span> <span class="muted">(vs Nat)</span></td>
+    </tr>
+    <tr>
+      <td><strong>FBS (Fasting Blood Sugar)</strong> <span class="muted">(1p)</span></td>
+      <td>₹109 <span class="muted">(DEL: ₹89)</span> · 10h</td>
+      <td><code>Glucose Fasting (Plasma )</code> <span class="muted">(p.4)</span></td>
+      <td class="right"><strong>₹70</strong></td>
+      <td class="center">FLUORIDE · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹39</span> <span class="muted">(DEL −₹19)</span></td>
+    </tr>
+    <tr>
+      <td><strong>PPBS (Post-Prandial Sugar)</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum / Top Booked</td>
+      <td><code>Glucose PP</code> <span class="muted">(p.4)</span></td>
+      <td class="right"><strong>₹70</strong></td>
+      <td class="center">FLUORIDE · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Lipid Profile</strong> <span class="muted">(8p)</span></td>
+      <td>₹919 <span class="muted">(DEL: ₹939)</span> · 10h</td>
+      <td><code>Lipid Profile</code> <span class="muted">(p.5)</span></td>
+      <td class="right"><strong>₹750</strong></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹169</span> <span class="muted">(DEL −₹189)</span></td>
+    </tr>
+    <tr>
+      <td><strong>LFT (Liver Function)</strong> <span class="muted">(11p)</span></td>
+      <td>₹919 · Std</td>
+      <td><code>LFT (Liver Function Test)</code> <span class="muted">(p.5)</span></td>
+      <td class="right"><strong>₹700</strong><br><span class="muted">w/ GGT: ₹800</span></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹219</span></td>
+    </tr>
+    <tr>
+      <td><strong>KFT with Electrolytes</strong> <span class="muted">(14p)</span></td>
+      <td><strong>₹1,129</strong> · Std</td>
+      <td><code>KFT</code> <span class="muted">(p.5)</span> · <code>KFT-II</code> <span class="muted">(p.5)</span> · <code>RFT-I/II</code> <span class="muted">(p.6)</span> · <code>Elecrenal</code> <span class="muted">(p.3)</span></td>
+      <td class="right">₹1,400<br><span class="muted">₹850–₹1,510</span></td>
+      <td class="center">— · 0–1d</td>
+      <td><span class="pill p-orange">Verify</span><br><span class="cost">+₹271</span> <span class="muted">(std KFT)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Creatinine</strong></td>
+      <td>Top Booked</td>
+      <td><code>Creatinine</code> <span class="muted">(p.2)</span></td>
+      <td class="right"><strong>₹200</strong></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Urine Routine</strong> <span class="muted">(17p)</span></td>
+      <td>₹359 · Std</td>
+      <td><code>Urine RE</code> <span class="muted">(p.8)</span> <span class="muted">(Dipstick: ₹120)</span></td>
+      <td class="right"><strong>₹150</strong></td>
+      <td class="center">CONTAINER · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹209 (−58%)</span></td>
+    </tr>
+    <tr>
+      <td><strong>TSH</strong> <span class="muted">(1p)</span></td>
+      <td>₹399 <span class="muted">(DEL: ₹239)</span> · 10h</td>
+      <td><code>TSH (ULTRA SENSITIVE,3RD</code> <span class="muted">(p.7)</span></td>
+      <td class="right"><strong>₹300</strong></td>
+      <td class="center">CLOT · 1d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹99</span> <span class="muted">(vs Nat)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Thyroid Profile (T3, T4, TSH)</strong> <span class="muted">(3p)</span></td>
+      <td>₹779 · 10h</td>
+      <td><code>T3 , T4 &amp; TSH(Ultrasensitive, 3rd</code> <span class="muted">(p.7)</span></td>
+      <td class="right"><strong>₹600</strong><br><span class="muted">T3/T4: ₹300 ea</span></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span><br><span class="save">−₹179</span></td>
+    </tr>
+    <tr>
+      <td><strong>Free T3 (FT3)</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>F-T3 (Free Tri-iodothyronine)</code> <span class="muted">(p.3)</span></td>
+      <td class="right"><strong>₹350</strong></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Free T4 (FT4)</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>F-T4 (Free Thyroxine)</code> <span class="muted">(p.3)</span></td>
+      <td class="right"><strong>₹350</strong><br><span class="muted">FT3+4+TSH: ₹800</span></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>CRP</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>CRP (C-Reactive Protein) Test</code> <span class="muted">(p.2)</span></td>
+      <td class="right"><strong>₹350</strong><br><span class="muted">HS-CRP: ₹500</span></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Insulin Fasting</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>Insulin ( Fasting )</code> <span class="muted">(p.5)</span></td>
+      <td class="right"><strong>₹600</strong></td>
+      <td class="center">CLOT · 1d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>C-Peptide Fasting</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>C-Peptide Level</code> <span class="muted">(p.2)</span> <span class="muted">(PP: ₹700)</span></td>
+      <td class="right"><strong>₹700</strong></td>
+      <td class="center">CLOT · 1d</td>
+      <td><span class="pill p-orange">Label Check</span></td>
+    </tr>
+    <tr>
+      <td><strong>Vitamin B12</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>Vitamin B12</code> <span class="muted">(p.8)</span></td>
+      <td class="right"><strong>₹1,000</strong></td>
+      <td class="center">CLOT · 1d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Vitamin D (25-OH)</strong> <span class="muted">(1p)</span></td>
+      <td>In Platinum</td>
+      <td><code>Vitamin D, 25 hydroxy(D3)</code> <span class="muted">(p.8)</span></td>
+      <td class="right"><strong>₹1,200</strong><br><span class="muted">D2+D3: ₹1,900</span></td>
+      <td class="center">CLOT · 1d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Urine ACR</strong> <span class="muted">(3p)</span></td>
+      <td>In Platinum</td>
+      <td><code>Urinary ACR (Albumin Creatinine Ratio)</code> <span class="muted">(p.8)</span></td>
+      <td class="right"><strong>₹550</strong></td>
+      <td class="center">CONTAINER · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>eGFR</strong> <span class="muted">(2p)</span></td>
+      <td>In Platinum</td>
+      <td><code>EGFR/GFR (Glomerular Filtration Rate)</code> <span class="muted">(p.3)</span></td>
+      <td class="right"><strong>₹300</strong></td>
+      <td class="center">Clot/Cont · 1d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>HOMA Glucose</strong> <span class="muted">(5p)</span></td>
+      <td>In Platinum</td>
+      <td><code>Homa IR &amp; Homa B profile</code> <span class="muted">(p.4)</span></td>
+      <td class="right"><strong>₹1,000</strong><br><span class="muted">Singles: ₹900</span></td>
+      <td class="center">Clot+Fluor · 2d</td>
+      <td><span class="pill p-orange">Verify</span></td>
+    </tr>
+    <tr>
+      <td><strong>Haemoglobin (HB)</strong></td>
+      <td>Women Wellness</td>
+      <td><code>Hb% (Haemoglobin)</code> <span class="muted">(p.4)</span></td>
+      <td class="right"><strong>₹60</strong></td>
+      <td class="center">EDTA · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>LDH</strong></td>
+      <td>Women Wellness</td>
+      <td><code>LDH (Lactate Dehydrogenase)</code> <span class="muted">(p.5)</span></td>
+      <td class="right"><strong>₹400</strong></td>
+      <td class="center">CLOT · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Blood Group &amp; Rh</strong></td>
+      <td>Women Wellness</td>
+      <td><code>Blood Group (A, B &amp; O) &amp; Rh (D) factor</code> <span class="muted">(p.2)</span></td>
+      <td class="right"><strong>₹120</strong></td>
+      <td class="center">EDTA · 0d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+    <tr>
+      <td><strong>Beta hCG</strong></td>
+      <td>Women Wellness</td>
+      <td><code>Beta hCG</code> <span class="muted">(p.2)</span> · <code>Free Beta hCG</code> <span class="muted">(p.4)</span></td>
+      <td class="right"><strong>₹700</strong><br><span class="muted">Urine hCG: ₹100</span></td>
+      <td class="center">CLOT · 1d</td>
+      <td><span class="pill p-green">Available</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>9 Core Routine Tests Totals:</strong> Sushrusha = <strong>₹5,020</strong> vs. Apollo 24|7 National = <strong>₹5,751</strong> (<strong>Sushrusha is ₹731 / 12.7% cheaper</strong>). On the 5 tests with Delhi <code>110001</code> pricing (CBC, HbA1c, FBS, TSH, Lipid), Sushrusha (<strong>₹2,170</strong>) and Apollo Delhi (<strong>₹2,175</strong>) are virtually tied. <em>Do not mix <code>LIC *</code> corporate-rate rows (p.5) into retail pricing.</em>
+</div>
+
+<!-- PAGE 2: PART B (CATEGORIES) + CHECKUP PACKAGES PRICE TABLE -->
+<h2 class="page-break"><span class="tag">B</span> Available Categories &amp; Condition Profiles — <em>20 Apollo Categories</em></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Apollo 24|7 Category</th>
+      <th class="center" style="width: 14%;">Status</th>
+      <th style="width: 62%;">Matching Sushrusha Profiles / Tests (Page · Rate · TAT)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Diabetes</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Diabetic Profile</code> (p.3 · ₹1,800 · 0d), <code>Diabetic Profile 2</code> (p.3 · ₹2,400 · 0d), <code>Diabetic Camp Test</code> (₹500 · 0d)</td></tr>
+    <tr><td><strong>Heart / Cardiac</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Cardiac Enzyme Profile</code> (p.2 · ₹1,500 · 0d), <code>Cardiac Injury Profile</code> (p.2 · ₹2,800 · 0d), <code>Lipid Profile</code> (₹750)</td></tr>
+    <tr><td><strong>Blood Studies</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Blood Profile A</code> (p.2 · ₹1,500 · 0d), <code>CBC</code> (₹450), <code>Complete HaemoGram</code> (₹400)</td></tr>
+    <tr><td><strong>Vitamin</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Vitamin Profile</code> (p.8 · ₹4,200 · 2d), <code>Vitamin B Complex Profile</code> (p.8 · ₹3,500 · 5d)</td></tr>
+    <tr><td><strong>Thyroid</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>T3, T4 &amp; TSH</code> (p.7 · ₹600 · 0d), <code>F-T3, F-T4 &amp; TSH</code> (p.3 · ₹800 · 0d)</td></tr>
+    <tr><td><strong>Kidney</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>SUSHRUSHA KIDNEY CARE</code> (p.7 · ₹2,000 · 1d), <code>KFT</code> (₹1,400), <code>KFT-II</code> (₹1,000), <code>RFT-I/II</code></td></tr>
+    <tr><td><strong>Liver</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>LFT</code> (₹700), <code>LFT with GGT</code> (₹800), <code>HEPATIC PROFILE.</code> (p.4 · ₹5,500 · 2d), <code>AUTO IMMUNE LIVER PROFILE</code> (p.1 · ₹5,500)</td></tr>
+    <tr><td><strong>Iron Studies</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>IRON PROFILE</code> (p.5 · ₹1,300 · 1d), <code>Iron &amp; TIBC</code> (₹700), <code>Ferritin</code> (p.3 · ₹600)</td></tr>
+    <tr><td><strong>PCOD Screening</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>PCOD profile</code> (p.6 · ₹3,200 · 0d)</td></tr>
+    <tr><td><strong>Pregnancy / Maternity</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Pregnancy Profile</code> (p.6 · ₹2,500 · 0d), <code>ANC profile</code> (p.1 · ₹3,800 · 1d), <code>Double</code> (₹2,200), <code>Triple</code> (₹2,400), <code>Quadruple</code> (₹3,200)</td></tr>
+    <tr><td><strong>Reproductive &amp; Fertility</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Infertility Profile</code> (p.5 · ₹6,200 · 3d), <code>Male Infertility Profile</code> (p.5 · ₹6,500 · 0d), <code>AMH</code>, <code>FSH/LH/PRL</code>, <code>Semen Analysis</code></td></tr>
+    <tr><td><strong>Fever / Dengue / Infection</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Fever Profile 1</code> (p.3 · ₹3,500 · 1d), <code>Dengue Profile</code> (p.3 · ₹1,400), <code>Widal</code> (₹150), <code>Typhi Dot</code> (₹500), <code>MP</code> (₹100)</td></tr>
+    <tr><td><strong>Allergy</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Allergy (Blood)</code> (p.1 · ₹1,600), <code>Allergy Dust Panel</code> (₹2,800), <code>Comprehensive Allergy Panel</code> (p.2 · ₹10,120)</td></tr>
+    <tr><td><strong>Hepatitis Screening</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Hepatitis B Profile</code> (p.4 · ₹3,200 · 2d), <code>Hepatitis Profile</code> (p.4 · ₹6,500 · 2d), <code>HAV/HBV/HCV/HDV/HEV</code></td></tr>
+    <tr><td><strong>Sexual Wellness / STD</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>STD PROFILE</code> (p.7 · ₹2,900 · 1d), <code>HIV I&amp;II CLIA</code> (₹500), <code>VDRL</code>, <code>RPR</code>, <code>TPHA</code>, <code>HSV</code></td></tr>
+    <tr><td><strong>Covid 19</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>SARS-COV-2(COVID 19) RT PCR</code> (p.7 · ₹500 · 2d), <code>SARS Cov2 IgG Antibody</code> (p.7 · ₹1,200)</td></tr>
+    <tr><td><strong>Hormone Screening</strong></td><td class="center"><span class="pill p-green">Available</span></td><td><code>Adrenal gland hormone profile</code> (p.1 · ₹4,800), <code>Steroid Profile</code>, <code>IGF-1 &amp; GH</code>, <code>Testosterone</code>, <code>Cortisol</code></td></tr>
+    <tr><td><strong>Bone / Joint / Arthritis</strong></td><td class="center"><span class="pill p-blue">Renamed</span></td><td><code>Ortho Profile</code> (p.6 · ₹800), <code>Arthritis Profile</code> (p.1 · ₹1,800), <code>Rheumatoid Arthritis Panel</code> (p.6 · ₹2,200)</td></tr>
+    <tr><td><strong>Hairfall</strong></td><td class="center"><span class="pill p-orange">Partial</span></td><td><code>Hair Profile</code> (p.4 · ₹3,800 · 1d) — no gender-specific 60-parameter package breakdown</td></tr>
+    <tr><td><strong>Full Body Checkups</strong></td><td class="center"><span class="pill p-orange">No Param List</span></td><td><code>Master Health</code> (₹1,600), <code>General Health</code> (₹1,999), <code>Whole Body Panel 1</code> (₹1,999), <code>Prime Health</code> (₹2,999), <code>Mother Care</code> (₹3,000), <code>Apollo Homecare</code> (p.1 · ₹6,000)</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="tag">B2</span> Health Checkup Packages — <em>Bundle Pricing Comparison</em></h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 30%;">Sushrusha Package (Page)</th>
+      <th class="center" style="width: 14%;">Rate / TAT</th>
+      <th style="width: 30%;">Apollo 24|7 Equivalent</th>
+      <th style="width: 26%;">Apollo Price (MRP) · Params</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Master Health Check up</code> (p.5)</td><td class="center">₹1,600 · 0d</td><td><strong>Apollo Good Health Gold</strong></td><td><strong>₹1,250</strong> <span class="muted">(₹1,667)</span> · 78p</td></tr>
+    <tr><td><code>SUSHRUSHA GENERAL HEALTH PKG</code> (p.7)</td><td class="center">₹1,999 · 1d</td><td><strong>Apollo Prime Full Body</strong></td><td>₹2,299 <span class="muted">(₹5,748)</span> · 68p + Smart</td></tr>
+    <tr><td><code>WHOLE BODY CHECK UP PANEL 1</code> (p.8)</td><td class="center">₹1,999 · 1d</td><td><strong>Xpert Annual Health Check-Up</strong></td><td>₹2,519 <span class="muted">(₹6,298)</span> · 88p + Smart</td></tr>
+    <tr><td><code>SUSHRUSHA PRIME HEALTH PACKAGE</code> (p.7)</td><td class="center">₹2,999 · 2d</td><td><strong>Full Body Wellness (M / F)</strong></td><td>₹3,199 <span class="muted">(₹7,998)</span> · 81p</td></tr>
+    <tr><td><code>SUSHRUSHA KIDNEY CARE</code> (p.7)</td><td class="center">₹2,000 · 1d</td><td>— <span class="muted">(No exact top-tier card)</span></td><td>—</td></tr>
+    <tr><td><code>SUSHRUSHA MOTHER CARE</code> (p.7)</td><td class="center">₹3,000 · 1d</td><td>— <span class="muted">(Women Care / Pregnancy)</span></td><td>—</td></tr>
+    <tr><td><code>Apollo Homecare Health checkup</code> (p.1)</td><td class="center">₹6,000 · 0d</td><td><strong>Full Body Platinum</strong></td><td><strong>₹3,779</strong> <span class="muted">(₹9,447)</span> · 102p + Smart</td></tr>
+  </tbody>
+</table>
+
+<div class="card soft-blue">
+  <div class="card-title">Apollo Platinum (102 params) vs. Buying the Same 18 Panels À-la-Carte at Sushrusha</div>
+  <p style="font-size: 7pt; margin: 0;">
+    <code>CBC</code> ₹450 + <code>Urine RE</code> ₹150 + <code>KFT</code> ₹1,400 + <code>LFT</code> ₹700 + <code>Lipid</code> ₹750 + <code>HOMA IR &amp; B</code> ₹1,000 + <code>HbA1c</code> ₹600 + <code>Urinary ACR</code> ₹550 + <code>eGFR</code> ₹300 + <code>Glucose PP</code> ₹70 + <code>TSH</code> ₹300 + <code>F-T3</code> ₹350 + <code>F-T4</code> ₹350 + <code>CRP</code> ₹350 + <code>Insulin Fasting</code> ₹600 + <code>C-Peptide</code> ₹700 + <code>Vit B12</code> ₹1,000 + <code>Vit D3</code> ₹1,200 = <strong>₹10,820</strong> (vs. Apollo Platinum <strong>₹3,779</strong> → <span class="cost">₹7,041 more</span> à-la-carte).
+  </p>
+</div>
+
+<!-- PAGE 3: PART C (ALL MISSING ITEMS) -->
+<h2 class="page-break"><span class="tag">C</span> Missing in Sushrusha PDF — <em>Complete Gap List</em></h2>
+
+<h3>C1. Missing Standalone Blood Test (1)</h3>
+<table>
+  <thead>
+    <tr><th style="width: 22%;">Missing Test</th><th style="width: 30%;">Purpose</th><th class="center" style="width: 12%;">Status</th><th style="width: 36%;">Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Lp-PLA2</strong></td><td>Cardiovascular inflammation / risk marker (featured on Apollo lab banner)</td><td class="center"><span class="pill p-red">Missing</span></td><td>Not listed anywhere in pp. 1–8. Only <code>Lipoprotein (A)</code> (₹700, p.5) exists.</td></tr>
+  </tbody>
+</table>
+
+<h3>C2. Missing Imaging / Radiology Services (3)</h3>
+<table>
+  <thead>
+    <tr><th style="width: 22%;">Service</th><th class="center" style="width: 12%;">Type</th><th class="center" style="width: 12%;">Status</th><th style="width: 54%;">Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>X-Ray</strong></td><td class="center">Radiology</td><td class="center"><span class="pill p-red">Missing</span></td><td>Sushrusha PDF is pathology-only; no digital X-Ray rates.</td></tr>
+    <tr><td><strong>CT Scan</strong></td><td class="center">Radiology</td><td class="center"><span class="pill p-red">Missing</span></td><td>Only biopsy procedure <code>CT Guided FNAC</code> (₹8,500, p.3) is listed.</td></tr>
+    <tr><td><strong>Ultrasound (USG)</strong></td><td class="center">Radiology</td><td class="center"><span class="pill p-red">Missing</span></td><td>Only biopsy procedure <code>FNAC USG Guided</code> (₹2,600, p.4) is listed.</td></tr>
+  </tbody>
+</table>
+
+<h3>C3. Missing Packaged Categories, Tiers &amp; Product Features (12)</h3>
+<table>
+  <thead>
+    <tr><th class="center" style="width: 5%;">#</th><th style="width: 27%;">Missing Category / Feature</th><th class="center" style="width: 13%;">Status</th><th style="width: 55%;">Details / Closest Existing Sushrusha Entry</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="center">1</td><td><strong>Senior Citizen Package</strong></td><td class="center"><span class="pill p-red">No Package</span></td><td>No geriatric preventive checkup bundle listed.</td></tr>
+    <tr><td class="center">2</td><td><strong>Tax Saver (Section 80D) Package</strong></td><td class="center"><span class="pill p-red">No Package</span></td><td>No tax-deductible annual preventive health checkup SKU.</td></tr>
+    <tr><td class="center">3</td><td><strong>Men's Health / Full Body — Male</strong></td><td class="center"><span class="pill p-orange">Partial</span></td><td>Only <code>Male Infertility Profile</code> (₹6,500, p.5) &amp; <code>PSA</code> (₹500, p.6).</td></tr>
+    <tr><td class="center">4</td><td><strong>Full Body Wellness — Female</strong></td><td class="center"><span class="pill p-orange">Partial</span></td><td>Only maternity/PCOD/UTS profiles (<code>Mother Care</code>, <code>PCOD</code>, <code>FEMALE UTS</code>).</td></tr>
+    <tr><td class="center">5</td><td><strong>Weight Management Package</strong></td><td class="center"><span class="pill p-red">No Package</span></td><td>Missing bundled metabolic / weight screening package.</td></tr>
+    <tr><td class="center">6</td><td><strong>Immunity Panel / Package</strong></td><td class="center"><span class="pill p-red">No Package</span></td><td>Only standalone markers (<code>Immunoglobulins</code>, <code>Vitamin D</code>, <code>CRP</code>).</td></tr>
+    <tr><td class="center">7</td><td><strong>Stress Panel / Package</strong></td><td class="center"><span class="pill p-red">No Package</span></td><td>Only individual <code>Cortisol</code> tests (p.2). <em>Trap: <code>STRESS CYTILOGY</code> (₹10,500, p.7) is cytology, NOT a stress hormone panel.</em></td></tr>
+    <tr><td class="center">8</td><td><strong>Cancer Screening Bundle</strong></td><td class="center"><span class="pill p-orange">Individual Only</span></td><td>Individual markers exist (<code>AFP</code>, <code>CA 125</code>, <code>CA 15.3</code>, <code>CA 19.9</code>, <code>CA 72.4</code>, <code>CEA</code>, <code>PSA</code>, <code>HE4</code>, <code>ROMA</code>, <code>BRCA 1&amp;2</code>) — no bundle.</td></tr>
+    <tr><td class="center">9</td><td><strong>Lung Health Wellness Panel</strong></td><td class="center"><span class="pill p-orange">Partial</span></td><td>Only infectious/PCR panels (<code>BioFire</code>, <code>Pneumonia Bacterial</code>, <code>FeNO</code>).</td></tr>
+    <tr><td class="center">10</td><td><strong>Corporate Wellness Packages</strong></td><td class="center"><span class="pill p-orange">LIC Only</span></td><td>Only corporate <code>LIC *</code> rate lines (p.5) &amp; <code>Pre-employment</code> (p.6).</td></tr>
+    <tr><td class="center">11</td><td><strong>Tiered Branded Bundles</strong></td><td class="center"><span class="pill p-red">Missing</span></td><td>No <em>Good Health Gold</em>, <em>Prime</em>, <em>Xpert Annual</em>, <em>Platinum</em>, <em>Festive Ready</em>, <em>Healthy 2024</em>, <em>ProHealth</em>, or <em>Fasting &amp; PP Sugar combo</em>.</td></tr>
+    <tr><td class="center">12</td><td><strong>Smart Reports &amp; Clinical UX</strong></td><td class="center"><span class="pill p-red">Missing</span></td><td>No Smart Reports, no fasting/prep tags, no <em>Also Known As</em> aliases, no normal-range tables, and no package parameter breakdowns.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="tag">D</span> Ambiguities &amp; <em>Data Cleanup Flags</em> in Sushrusha PDF</h2>
+<div class="grid-2">
+  <div class="card soft-orange">
+    <div class="card-title">5 Items Requiring Lab Confirmation</div>
+    <ul>
+      <li><strong><code>KFT with Electrolytes</code> (14p):</strong> Confirm which panel (<code>KFT</code> ₹1,400, <code>KFT-II</code> ₹1,000, <code>RFT-I/II</code>, <code>Elecrenal</code> ₹950) includes <code>Na, K, Cl, HCO3</code>.</li>
+      <li><strong><code>C-Peptide Fasting</code>:</strong> Listed only as <code>C-Peptide Level</code> (₹700, p.2) &amp; Post Prandial — confirm fasting label.</li>
+      <li><strong><code>HOMA Glucose</code> (5p):</strong> Verify exact sub-markers inside <code>Homa IR &amp; Homa B profile</code> (₹1,000, p.4).</li>
+      <li><strong><code>Hair Profile</code> (₹3,800):</strong> Request full test list &amp; confirm parity vs. Apollo's 60-param Hairfall Advance Female.</li>
+      <li><strong>All 6 Ready Checkup Packages:</strong> Request exact sub-test list, fasting hours, sample vials &amp; TAT for each package.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">Data Cleanup Before Importing Into Osudh24</div>
+    <ul>
+      <li><strong>Conflicting Duplicates:</strong> <code>HIV 1 RNA PCR</code> (₹4,500 vs ₹7,700, p.4), <code>VZV IgG</code> (₹1,500/2d vs ₹3,000/8d, p.8), <code>Echinococcus</code> (₹1,850 vs ₹2,000, p.3), <code>ANA/ANF</code> (p.1), <code>CBC/CBP</code> (p.2), <code>ROMA</code> (p.6).</li>
+      <li><strong>Internal / Non-Retail Rows:</strong> <code>gn</code> (p.4), <code>hx12/hx4/hxigg/hxigm</code> (p.4), <code>NN</code> (p.6), <code>PROFILE 1</code> (p.6), <code>visit health cash 1</code> (p.8), <code>LIC *</code> (p.5), <code>Apollo Homecare</code> (p.1).</li>
+      <li><strong>Embedded Extra Charges:</strong> <code>Proinsulin</code> (+₹1,500 courier), <code>Tryptase</code> (courier extra), <code>Fern Test</code> (+₹100 coll.), <code>Prostatic Fluid C/S</code> (+₹200 coll.).</li>
+      <li><strong>Typos to Normalize:</strong> <code>Overian</code>, <code>P.Falcipaum</code>, <code>CYTILOGY</code>, <code>PORPHOLBILINOGEN</code>, <code>Mensturual</code>, <code>Anti-Diunetic</code>, <code>distributio</code>, <code>Special lal</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PAGE 4: PART E (REVERSE ADVANTAGE + STRATEGY + CHECKLIST) -->
+<h2 class="page-break"><span class="tag">E</span> Reverse Comparison — <em>What Sushrusha Has Beyond Apollo's Top List</em></h2>
+<div class="grid-3">
+  <div class="card soft-blue">
+    <div class="card-title">Tertiary &amp; Specialty Depth</div>
+    <ul>
+      <li><strong>~1,000+ clinical line items</strong> across 8 pages</li>
+      <li><strong>Genetics / Molecular:</strong> Exome Sequencing (₹42,000), NGS (₹32,000), BRCA 1&amp;2 (₹17,000), DPYD (₹15,000)</li>
+      <li><strong>Syndromic PCR:</strong> BioFire GI (₹17,500) &amp; Respiratory (₹14,500)</li>
+      <li><strong>HLA, Autoimmune, IHC &amp; Biopsies</strong></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">Operational Lab Metadata</div>
+    <ul>
+      <li><strong>Exact Vial / Container Type</strong> on tests: <code>EDTA</code>, <code>CLOT</code>, <code>FLUORIDE</code>, <code>SOD. CITRATE</code>, <code>HEPARIN</code>, <code>VTM VIAL</code>, <code>SWAB STICK</code>, <code>TISSUE</code></li>
+      <li><strong>Exact Numeric Report Days:</strong> <code>0</code> (same day) up to <code>46</code> days (AFB culture)</li>
+      <li><strong>24-Hr Urine, Fluid &amp; Culture Catalog</strong></li>
+    </ul>
+  </div>
+  <div class="card soft-orange">
+    <div class="card-title">Pricing Leverage Summary</div>
+    <ul>
+      <li><strong>Routine 9 Tests:</strong> Sushrusha ₹5,020 vs. Apollo ₹5,751 (<strong>−12.7%</strong>)</li>
+      <li><strong>vs. Apollo Delhi:</strong> Practically tied (₹2,170 vs. ₹2,175 on 5 tests)</li>
+      <li><strong>Platinum 18-Panel Bundle:</strong> Apollo ₹3,779 vs. Sushrusha à-la-carte ₹10,820</li>
+      <li><strong>Key Action:</strong> Negotiate bundled B2B rates</li>
+    </ul>
+  </div>
+</div>
+
+<h2><span class="tag">F</span> Recommended Strategy &amp; <em>Osudh24 Launch Plan</em></h2>
+<div class="grid-3">
+  <div class="card">
+    <div class="card-title"><span class="num-badge">1</span>Keep Sushrusha as Core Lab</div>
+    <p style="font-size: 7pt; margin: 0;">Use Sushrusha's competitive routine pricing, same-day turnaround, exact vial rules, and 1,000-test specialty depth as Osudh24's fulfillment backbone.</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="num-badge">2</span>Layer Apollo-Style UX on Top</div>
+    <p style="font-size: 7pt; margin: 0;">Add clean categories, plain-English names &amp; aliases, fasting tags, sample types, parameter checklists, normal ranges, FAQs, and transparent home-collection fees.</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="num-badge">3</span>Build Custom Osudh24 Bundles</div>
+    <p style="font-size: 7pt; margin: 0;">Negotiate B2B rates to launch tiered bundles: <em>Basic ₹999</em>, <em>Prime ₹1,999–₹2,299</em>, <em>Platinum 100+ ₹3,499</em>, <em>Senior Citizen</em>, <em>Tax Saver</em>, <em>M/F Wellness</em> &amp; <em>Stress</em>.</p>
+  </div>
+</div>
+
+<div class="card soft-orange">
+  <div class="card-title">Master Onboarding Checklist (Send to Sushrusha / Phylax)</div>
+  <ul class="checklist">
+    <li>Confirm availability, vial, report days, and partner rate for <strong><code>Lp-PLA2</code></strong>.</li>
+    <li>Confirm separate rate card / partner tie-up for <strong>X-Ray, CT Scan, and Ultrasound (USG)</strong>.</li>
+    <li>Provide <strong>complete parameter lists, fasting hours, sample vials &amp; TAT</strong> for all 6 existing packages (<em>Master, General, Whole Body Panel 1, Kidney Care, Prime, Mother Care</em>).</li>
+    <li>Clarify electrolyte inclusion in <strong><code>KFT</code> / <code>Elecrenal Profile</code></strong>, fasting tag on <strong><code>C-Peptide</code></strong>, sub-markers in <strong><code>Homa IR &amp; B</code></strong>, and contents of <strong><code>Hair Profile</code></strong>.</li>
+    <li>Share <strong>discounted B2B partner pricing</strong> for Osudh24 custom packages (<em>Basic, Prime, Platinum, Senior Citizen, Tax Saver, Male/Female Wellness, Weight, Immunity, Stress, Cancer Screening</em>).</li>
+    <li>Resolve duplicate/conflicting rows (<code>HIV 1 RNA PCR</code>, <code>VZV IgG</code>, <code>Echinococcus</code>, <code>ANA/ANF</code>, <code>CBC/CBP</code>, <code>ROMA</code>) and strip internal/corporate lines (<code>LIC *</code>, <code>gn</code>, <code>hx*</code>, <code>NN</code>, <code>Apollo Homecare</code>).</li>
+  </ul>
+</div>
+
+</body>
+</html>

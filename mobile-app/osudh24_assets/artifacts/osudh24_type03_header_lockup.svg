@@ -1,0 +1,17 @@
+<svg viewBox="0 0 380 245" xmlns="http://www.w3.org/2000/svg">
+          <!-- Minimal geometric rounded-square icon + horizontal wordmark -->
+          <g transform="translate(26, 78)">
+            <!-- Blue rounded tile with white O clock & green corner plus -->
+            <rect x="0" y="0" width="84" height="84" rx="22" fill="#2255a6"/>
+            <circle cx="38" cy="46" r="21" fill="none" stroke="#ffffff" stroke-width="8.5"/>
+            <line x1="38" y1="46" x2="38" y2="33" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+            <line x1="38" y1="46" x2="49" y2="46" stroke="#86efac" stroke-width="4.8" stroke-linecap="round"/>
+            <!-- Small emerald plus badge cleanly overlapping top-right -->
+            <circle cx="68" cy="16" r="14" fill="#0f8d45" stroke="#ffffff" stroke-width="3.5"/>
+            <rect x="65.2" y="9" width="5.6" height="14" rx="1.6" fill="#ffffff"/>
+            <rect x="61" y="13.2" width="14" height="5.6" rx="1.6" fill="#ffffff"/>
+            <!-- Crisp Horizontal Wordmark -->
+            <text x="102" y="48" font-family="'Liberation Sans', system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-1.8" fill="#12284c">Osudh<tspan fill="#0f8d45">24</tspan></text>
+            <text x="104" y="70" font-family="'Liberation Sans', system-ui, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#64748b">24×7 HEALTH &amp; PHARMACY</text>
+          </g>
+        </svg>

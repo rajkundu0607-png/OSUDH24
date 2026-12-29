@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "airy-skill-stpdm",
+    "production": "airy-skill-stpdm"
+  }
+}

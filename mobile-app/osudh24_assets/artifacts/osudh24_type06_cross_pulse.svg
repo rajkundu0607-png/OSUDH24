@@ -1,0 +1,17 @@
+<svg viewBox="0 0 380 245" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(190, 92)">
+            <!-- Dual-tone modern rounded medical cross -->
+            <rect x="-24" y="-66" width="48" height="132" rx="14" fill="#2255a6"/>
+            <rect x="-66" y="-24" width="132" height="48" rx="14" fill="#2255a6"/>
+            <!-- Upper-right emerald arm accent (echoes wellness & 24×7 freshness) -->
+            <path d="M 0 -24 L 52 -24 A 14 14 0 0 1 66 -10 L 66 10 A 14 14 0 0 1 52 24 L 0 24 Z" fill="#0f8d45"/>
+            <!-- Crisp white ECG / BP pulse line cutting cleanly edge-to-edge -->
+            <path d="M -72 2 L -30 2 L -19 -24 L -5 28 L 10 -18 L 22 10 L 31 2 L 72 2" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M -72 2 L -30 2 L -19 -24 L -5 28 L 10 -18 L 22 10 L 31 2 L 72 2" fill="none" stroke="#2255a6" stroke-width="0"/>
+            <!-- Crisp inner shadow? Keep pure flat white gap -> super modern! -->
+            <!-- Subtle dot highlight at right tip -->
+            <circle cx="54" cy="-54" r="7" fill="#0f8d45"/>
+          </g>
+          <text x="190" y="214" text-anchor="middle" font-family="'Liberation Sans', system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.6" fill="#2255a6">Osudh<tspan fill="#0f8d45">24</tspan></text>
+          <text x="190" y="233" text-anchor="middle" font-family="'Liberation Sans', system-ui, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2.2" fill="#0f8d45">TRUSTED DIGITAL PHARMACY</text>
+        </svg>

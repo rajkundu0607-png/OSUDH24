@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Apollo 24|7 — Complete Lab Tests Reference</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 12mm 13mm 12mm;
+    @bottom-left {
+      content: "Apollo 24|7 Lab Tests Reference · Osudh24 Research";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #6b7280;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    font-size: 8.2pt;
+    line-height: 1.38;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #2757bd 70%, #3b6fd8 100%);
+    color: #ffffff;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-accent {
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: rgba(249, 115, 22, 0.22);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: #f97316;
+    color: #ffffff;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 {
+    font-size: 20pt;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #ffedd5;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 8.8pt;
+    color: #dbeafe;
+  }
+
+  .meta-strip {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    font-size: 7.8pt;
+    color: #eff6ff;
+  }
+
+  .meta-strip strong {
+    color: #ffffff;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .kpi {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 7px 10px;
+    background: #f8fafc;
+    break-inside: avoid;
+  }
+
+  .kpi-num {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #2757bd;
+    line-height: 1.1;
+  }
+
+  .kpi-num.orange {
+    color: #ea580c;
+  }
+
+  .kpi-label {
+    font-size: 7.2pt;
+    color: #4b5563;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  h2 {
+    font-size: 11.4pt;
+    font-weight: 800;
+    color: #1e3a8a;
+    border-bottom: 2px solid #2757bd;
+    padding-bottom: 3px;
+    margin: 12px 0 7px 0;
+    break-after: avoid;
+  }
+
+  h2 .num {
+    display: inline-block;
+    background: #2757bd;
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  h2 em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #ea580c;
+  }
+
+  h3 {
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: #111827;
+    margin: 12px 0 5px 0;
+    break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 6px 0;
+  }
+
+  ul {
+    margin: 4px 0 8px 0;
+    padding-left: 16px;
+  }
+
+  li {
+    margin-bottom: 3px;
+  }
+
+  .detail-body p {
+    margin: 0 0 3.5px 0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 7px 10px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+
+  .card.soft-blue {
+    background: #f0f5ff;
+    border-color: #c7d7f7;
+  }
+
+  .card.soft-orange {
+    background: #fff7ed;
+    border-color: #fed7aa;
+  }
+
+  .card-title {
+    font-size: 8.8pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 4px;
+  }
+
+  .card.soft-orange .card-title {
+    color: #c2410c;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 8px 0;
+    font-size: 7.45pt;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  th {
+    background: #1e40af;
+    color: #ffffff;
+    text-align: left;
+    padding: 4.5px 6.5px;
+    font-weight: 700;
+    font-size: 7.2pt;
+    letter-spacing: 0.02em;
+    border: 1px solid #1e40af;
+  }
+
+  th.center, td.center {
+    text-align: center;
+  }
+
+  th.right, td.right {
+    text-align: right;
+  }
+
+  td {
+    padding: 4px 6.5px;
+    border: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .price {
+    font-weight: 700;
+    color: #111827;
+    white-space: nowrap;
+  }
+
+  .mrp {
+    color: #6b7280;
+    text-decoration: line-through;
+    font-size: 7.2pt;
+    margin-left: 3px;
+  }
+
+  .disc {
+    color: #ea580c;
+    font-weight: 700;
+    font-size: 7.1pt;
+    margin-left: 3px;
+  }
+
+  .delhi {
+    display: block;
+    font-size: 7pt;
+    color: #2757bd;
+    margin-top: 1px;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 6.7pt;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill-blue {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .pill-orange {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+
+  .pill-slate {
+    background: #f1f5f9;
+    color: #334155;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 2px;
+  }
+
+  .chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 6.7pt;
+    font-weight: 500;
+  }
+
+  .chip.highlight {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+    font-weight: 600;
+  }
+
+  .detail-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+
+  .detail-head {
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 5.5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .detail-head strong {
+    font-size: 9pt;
+    color: #1e3a8a;
+  }
+
+  .detail-body {
+    padding: 6.5px 10px;
+    font-size: 7.5pt;
+    line-height: 1.32;
+  }
+
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 7.2pt;
+    color: #334155;
+    background: #f1f5f9;
+    padding: 3.5px 7px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+  }
+
+  .note {
+    font-size: 7.4pt;
+    color: #4b5563;
+    background: #fff7ed;
+    border-left: 3px solid #f97316;
+    padding: 6px 10px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+
+  .step-num {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #f97316;
+    color: #fff;
+    text-align: center;
+    line-height: 18px;
+    font-size: 8pt;
+    font-weight: 800;
+    margin-right: 5px;
+  }
+
+  .small {
+    font-size: 7.3pt;
+    color: #4b5563;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-accent"></div>
+  <div class="hero-badge">Competitive Diagnostics Reference</div>
+  <h1>Apollo 24|7 — Complete <em>Lab Tests</em> Guide</h1>
+  <p>Structured audit of categories, tests, health checkup packages, pricing, fasting rules, clinical detail pages, accreditations, Smart Reports &amp; booking flow.</p>
+  <div class="meta-strip">
+    <div><strong>Source:</strong> apollo247.com/lab-tests</div>
+    <div><strong>Inspected:</strong> 29 Dec 2026</div>
+    <div><strong>Pricing Baseline:</strong> National (with Delhi 110001 comparison)</div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-num">29</div>
+    <div class="kpi-label">Doctor Created Checks</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num">44</div>
+    <div class="kpi-label">Top Booked Tests</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num orange">33</div>
+    <div class="kpi-label">Checkup Packages</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num">34</div>
+    <div class="kpi-label">Popular Categories</div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<h2><span class="num">1</span> Header, Search, Location &amp; <em>Quick Actions</em></h2>
+<div class="grid-2">
+  <div class="card soft-blue">
+    <div class="card-title">Header Controls</div>
+    <ul>
+      <li><strong>Location Selector (<em>Collect sample from</em>):</strong> GPS or street/pincode autocomplete. Selecting a pincode (e.g., <code>110001</code> → Delhi) routes to <code>/lab-tests-city/delhi</code> and <strong>dynamically updates prices &amp; 10-Hour Report Guarantee availability</strong>.</li>
+      <li><strong>Live Test Search Bar:</strong> Autocomplete displays test/package name, <em>Also Known As</em> aliases, parameter count, discounted price, MRP, % off, turnaround badge, and inline <strong>Add</strong> button.</li>
+      <li><strong>Cart &amp; Login:</strong> Adding tests works logged out. OTP sign-in drawer (<code>+91</code> phone, WhatsApp &amp; T&amp;Cs checkboxes, corporate link) triggers on checkout, prescription upload, or reports access.</li>
+    </ul>
+  </div>
+  <div class="card soft-orange">
+    <div class="card-title">Quick Actions &amp; Assistance</div>
+    <ul>
+      <li><strong>Upload and Order:</strong> Book lab tests directly from a doctor's prescription.</li>
+      <li><strong>View Reports in My Orders:</strong> Access and download historical digital reports.</li>
+      <li><strong>Call to Book:</strong> Floating button (<code>08045572851</code>) across lab pages.</li>
+      <li><strong>Request a Callback Bar:</strong> Persistent bottom bar with <code>+91</code> phone input &amp; health advisor callback CTA.</li>
+      <li><strong>Banners:</strong> Diagnostics carousel (X-Ray, CT Scan, Ultrasound, Lp-PLA2 risk marker) &amp; wellness promotions.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <div class="card-title"><span class="step-num">1</span>Book Appointment</div>
+    <p class="small">Select a test or health package and pick a preferred home collection time slot.</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="step-num">2</span>Home Sample Collection</div>
+    <p class="small">A certified Apollo phlebotomist visits your doorstep safely under hygiene protocols.</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="step-num">3</span>Fast &amp; Accurate Results</div>
+    <p class="small">Digital reports in 12–24 hrs (or 10-Hour Guarantee on eligible tests), downloadable anytime.</p>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<h2><span class="num">2</span> All Lab Test <em>Categories &amp; Listings</em></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 26%;">Section Name</th>
+      <th class="center" style="width: 8%;">Count</th>
+      <th style="width: 66%;">Exact Items / Categories Listed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Doctor Created Health Checks</strong><br><span class="small">/category-listing/doctor-created-health-check</span></td>
+      <td class="center"><strong>29</strong></td>
+      <td>
+        <div class="chips">
+          <span class="chip highlight">Full Body Checkup</span><span class="chip highlight">Diabetes</span><span class="chip highlight">Heart</span><span class="chip highlight">Blood Studies</span><span class="chip highlight">Vitamin</span><span class="chip highlight">Thyroid</span><span class="chip highlight">Kidney</span><span class="chip highlight">Liver</span><span class="chip highlight">Women's Health</span><span class="chip highlight">Senior Citizen</span><span class="chip highlight">Tax Saver</span><span class="chip highlight">Fever</span>
+          <span class="chip">Hormone Screening</span><span class="chip">Hairfall</span><span class="chip">Dengue</span><span class="chip">Bone &amp; Joint</span><span class="chip">Allergy</span><span class="chip">Sexual Wellness</span><span class="chip">Immunity</span><span class="chip">Fever &amp; Infection</span><span class="chip">Reproductive &amp; Fertility</span><span class="chip">Cancer Screening</span><span class="chip">Hepatitis Screening</span><span class="chip">Lungs</span><span class="chip">Weight Management</span><span class="chip">Iron Studies</span><span class="chip">Covid 19</span><span class="chip">PCOD Screening</span><span class="chip">Healthy 2024</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Top Booked Tests</strong><br><span class="small">Filters: Top Deals, Must Have, Category</span></td>
+      <td class="center"><strong>44</strong></td>
+      <td>CBC (Complete Blood Count), HbA1c, FBS (Fasting Blood Sugar), Lipid Profile, LFT (Liver Function), PPBS (Post-Prandial Blood Sugar), Fasting &amp; PP Blood Sugar with Smart Report, Urine Routine, KFT with Electrolytes, Creatinine, TSH, Thyroid Profile (T3 T4 TSH), and 32 more.</td>
+    </tr>
+    <tr>
+      <td><strong>Popular Health Checkup Packages</strong><br><span class="small">/test-listing/popular-health-checkup-packages</span></td>
+      <td class="center"><strong>33</strong></td>
+      <td>Apollo Full Body Checkup – Platinum (Smart Report), Full Body Wellness Package – Male &amp; Female, Xpert Annual Health Check-Up (Smart Report), Festive Ready (Screen, Basic, Master M/F, Comprehensive M/F), Apollo Good Health Gold Package, Apollo Prime Full Body Checkup (Smart Report), and more.</td>
+    </tr>
+    <tr>
+      <td><strong>Vital Organs</strong><br><span class="small">/category-listing/vital-organs</span></td>
+      <td class="center"><strong>8</strong></td>
+      <td>
+        <div class="chips">
+          <span class="chip highlight">Thyroid</span><span class="chip highlight">Heart</span><span class="chip highlight">Joint Pain</span><span class="chip highlight">Kidney</span><span class="chip highlight">Liver</span><span class="chip highlight">Bone &amp; Joint</span><span class="chip">Lungs</span><span class="chip">Full Body Checkup</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Popular Categories</strong><br><span class="small">/category-listing/popular-categories</span></td>
+      <td class="center"><strong>34</strong></td>
+      <td>Pregnancy Tests, Hospital Health Check (Apollo ProHealth), Blood Studies, Allergy, Tax Saver, Bone &amp; Joint, Men's Health, Fever &amp; Infection, Vitamin, Fever, Senior Citizen, Covid 19, Hepatitis Screening, Reproductive &amp; Fertility, Full Body Checkup, Women's Health, Diabetes, Kidney, Heart, Hormone Screening, Joint Pain, PCOD Screening, Weight Management, Cancer Screening, Thyroid, Liver, Iron Studies, Stress, Lungs, Sexual Wellness, Immunity, Corporates, Hairfall.</td>
+    </tr>
+    <tr>
+      <td><strong>Women Care</strong></td>
+      <td class="center"><strong>5</strong></td>
+      <td>
+        <div class="chips">
+          <span class="chip highlight">PCOD Screening</span><span class="chip highlight">Blood Studies</span><span class="chip highlight">Pregnancy Tests</span><span class="chip highlight">Iron Studies</span><span class="chip highlight">Vitamin</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Women Wellness</strong></td>
+      <td class="center"><strong>12</strong></td>
+      <td><strong>11 Tests</strong> (incl. HB / Haemoglobin, TSH, LDH, HbA1c, Blood Group, Beta HCG) + <strong>1 Package</strong> (<em>Apollo Hairfall Check Advance Female</em>).</td>
+    </tr>
+    <tr>
+      <td><strong>City Directories</strong></td>
+      <td class="center"><strong>10+</strong></td>
+      <td>Delhi, Noida, Faridabad, Gurgaon, Ghaziabad, Hyderabad, Bangalore, Kolkata, Chennai, Mumbai (for both Lab Tests &amp; Full Body Checkups).</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small"><em>Highlighted chips above represent the primary items shown on the main Lab Tests landing page before tapping "View All".</em></p>
+
+<!-- SECTION 3 -->
+<h2><span class="num">3</span> Popular Tests &amp; Packages — <em>Pricing &amp; Parameters</em></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 31%;">Test / Package Name</th>
+      <th class="center" style="width: 9%;">Params</th>
+      <th style="width: 19%;">Sample / Prep</th>
+      <th style="width: 19%;">Turnaround / Badge</th>
+      <th class="right" style="width: 22%;">Price (MRP · % Off)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>CBC Test (Complete Blood Count)</strong></td>
+      <td class="center">30</td>
+      <td>Blood · No fasting</td>
+      <td><span class="pill pill-blue">12 hrs / 10-Hr (DEL)</span></td>
+      <td class="right"><span class="price">₹449</span><span class="mrp">₹1,122</span><span class="disc">60%</span><span class="delhi">Delhi: ₹399 (MRP ₹998)</span></td>
+    </tr>
+    <tr>
+      <td><strong>HbA1c Test (Hemoglobin A1c)</strong></td>
+      <td class="center">3</td>
+      <td>Blood</td>
+      <td><span class="pill pill-blue">10-Hr Guarantee</span></td>
+      <td class="right"><span class="price">₹689</span><span class="mrp">₹1,722</span><span class="disc">60%</span><span class="delhi">Delhi: ₹509 (MRP ₹1,273)</span></td>
+    </tr>
+    <tr>
+      <td><strong>FBS (Fasting Blood Sugar)</strong></td>
+      <td class="center">1</td>
+      <td>Blood · Fasting</td>
+      <td><span class="pill pill-blue">10-Hr Guarantee</span></td>
+      <td class="right"><span class="price">₹109</span><span class="mrp">₹272</span><span class="disc">60%</span><span class="delhi">Delhi: ₹89 (MRP ₹223)</span></td>
+    </tr>
+    <tr>
+      <td><strong>TSH Test (Thyroid Stimulating)</strong></td>
+      <td class="center">1</td>
+      <td>Blood</td>
+      <td><span class="pill pill-blue">10-Hr Guarantee</span></td>
+      <td class="right"><span class="price">₹399</span><span class="mrp">₹998</span><span class="disc">60%</span><span class="delhi">Delhi: ₹239 (MRP ₹598)</span></td>
+    </tr>
+    <tr>
+      <td><strong>Thyroid Profile (T3, T4, TSH)</strong></td>
+      <td class="center">3</td>
+      <td>Blood · Morning best</td>
+      <td><span class="pill pill-blue">10-Hr Guarantee</span></td>
+      <td class="right"><span class="price">₹779</span><span class="mrp">₹1,947</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Lipid Profile Test</strong></td>
+      <td class="center">8</td>
+      <td>Blood</td>
+      <td><span class="pill pill-blue">10-Hr Guarantee</span></td>
+      <td class="right"><span class="price">₹919</span><span class="mrp">₹2,298</span><span class="disc">60%</span><span class="delhi">Delhi: ₹939 (MRP ₹2,347)</span></td>
+    </tr>
+    <tr>
+      <td><strong>LFT (Liver Function) Test</strong></td>
+      <td class="center">11</td>
+      <td>Blood</td>
+      <td><span class="pill pill-slate">Recommended for LFT</span></td>
+      <td class="right"><span class="price">₹919</span><span class="mrp">₹2,298</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>KFT with Electrolytes</strong></td>
+      <td class="center">14</td>
+      <td>Blood</td>
+      <td><span class="pill pill-slate">Recommended for RFT</span></td>
+      <td class="right"><span class="price">₹1,129</span><span class="mrp">₹2,822</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Urine Routine Test</strong></td>
+      <td class="center">17</td>
+      <td>Urine</td>
+      <td><span class="pill pill-slate">Standard</span></td>
+      <td class="right"><span class="price">₹359</span><span class="mrp">₹897</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Apollo Good Health Gold Package</strong></td>
+      <td class="center">78</td>
+      <td>Multi-panel</td>
+      <td><span class="pill pill-orange">Limited Period Only</span></td>
+      <td class="right"><span class="price">₹1,250</span><span class="mrp">₹1,667</span><span class="disc">25%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Apollo Prime Full Body Checkup</strong></td>
+      <td class="center">68</td>
+      <td>Multi-panel</td>
+      <td><span class="pill pill-blue">Smart Report</span></td>
+      <td class="right"><span class="price">₹2,299</span><span class="mrp">₹5,748</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Xpert Annual Health Check-Up</strong></td>
+      <td class="center">88</td>
+      <td>Multi-panel</td>
+      <td><span class="pill pill-blue">12 hrs · Smart Report</span></td>
+      <td class="right"><span class="price">₹2,519</span><span class="mrp">₹6,298</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Full Body Wellness – Male / Female</strong></td>
+      <td class="center">81</td>
+      <td>Multi-panel</td>
+      <td><span class="pill pill-slate">Earliest 12 hrs</span></td>
+      <td class="right"><span class="price">₹3,199</span><span class="mrp">₹7,998</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Full Body Checkup – Platinum</strong></td>
+      <td class="center">102</td>
+      <td>Blood + Urine · <strong>10–12h fast</strong></td>
+      <td><span class="pill pill-blue">10–12 hrs · Smart</span></td>
+      <td class="right"><span class="price">₹3,779</span><span class="mrp">₹9,447</span><span class="disc">60%</span></td>
+    </tr>
+    <tr>
+      <td><strong>Hairfall Check Advance Female</strong></td>
+      <td class="center">60</td>
+      <td>Multi-panel</td>
+      <td><span class="pill pill-orange">Value For Money</span></td>
+      <td class="right"><span class="price">₹7,744</span><span class="mrp">₹19,361</span><span class="disc">60%</span><span class="delhi">Delhi: ₹5,781 (MRP ₹14,452)</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Dynamic City Pricing Note:</strong> Prices, MRP, and <em>10-Hour Report Guarantee</em> badges vary by selected pincode/city and ongoing promotions. Most standalone tests and full-body packages display a standard <strong>60% off</strong> anchor discount against MRP.
+</div>
+
+<!-- SECTION 4 -->
+<h2 class="page-break"><span class="num">4</span> Deep-Dive: <em>Test &amp; Package Detail Pages</em></h2>
+
+<div class="detail-box">
+  <div class="detail-head">
+    <strong>CBC Test (Complete Blood Count)</strong>
+    <span class="price">₹449 <span class="mrp">₹1,122</span> <span class="disc">60% off</span></span>
+  </div>
+  <div class="detail-body">
+    <div class="meta-line">
+      <span><strong>Sample:</strong> Blood</span>
+      <span><strong>Gender:</strong> Both</span>
+      <span><strong>Age:</strong> 7 yrs &amp; above</span>
+      <span><strong>Fasting:</strong> Not required</span>
+      <span><strong>Report:</strong> 12 hrs (10-Hr Guarantee in Delhi)</span>
+    </div>
+    <p><strong>Included Parameters (30 listed; conditional markers marked <code>*</code>):</strong> Hemoglobin, PCV, RBC Count, MCV, MCH, MCHC, RDW*, Total Leucocyte Count (TLC), Differential Leucocyte Count (DLC: Neutrophils*, Lymphocytes*, Eosinophils*, Monocytes*, Basophils*, Blasts*, Pro-Myelocytes*, Myelocytes*, Meta-Myelocyte*, Bands*, Prolymphocytes*, Atypical Cells*, NRBC s/100 WBC*, Corrected TLC*), Absolute Leucocyte Count (Neutrophils*, Lymphocytes*, Eosinophils*, Monocytes*, Basophils Optional*), Neutrophil Lymphocyte Ratio (NLR)*, Platelet Count, MPV.</p>
+    <p><strong>Page Content Blocks:</strong> Also Known As (CBP, FBC, FBE, TC, TLC, DC), Related Packages, What is CBC, Purpose (Diagnosis, Monitoring, Screening), Who Should Get It, Preparation &amp; Venipuncture Procedure, Clinical Reviewer/Writer Attribution (Specialist + MBBS/MD + Last Updated), and <strong>15+ FAQs</strong>.</p>
+  </div>
+</div>
+
+<div class="detail-box">
+  <div class="detail-head">
+    <strong>Thyroid Profile (Total T3, T4, TSH)</strong>
+    <span class="price">₹779 <span class="mrp">₹1,947</span> <span class="disc">60% off</span></span>
+  </div>
+  <div class="detail-body">
+    <div class="meta-line">
+      <span><strong>Sample:</strong> Blood</span>
+      <span><strong>Gender:</strong> Both</span>
+      <span><strong>Age:</strong> 7 yrs &amp; above</span>
+      <span><strong>Fasting:</strong> Not required (morning test best)</span>
+      <span><strong>Report:</strong> 10-Hr Report Guarantee</span>
+    </div>
+    <p><strong>Included Parameters (3):</strong> Triiodothyronine (T3, Total), Serum · Thyroxine (T4, Total), Serum · Thyroid Stimulating Hormone (TSH).</p>
+    <p><strong>Reference Ranges Table:</strong> TSH <code>0.34 – 5.60 µIU/mL</code> · Total T4 <code>5.48 – 14.28 µg/dL</code> · Total T3 <code>0.70 – 2.04 ng/mL</code> (with hypo/hyperthyroidism symptom comparison tables). Also links Top Packages containing Thyroid Profile (<em>Festive Ready Screen</em> ₹1,210, <em>WinterCare Basic</em> ₹1,218, <em>Good Health Gold</em> ₹1,250) and <strong>12+ FAQs</strong>.</p>
+  </div>
+</div>
+
+<div class="detail-box">
+  <div class="detail-head">
+    <strong>Apollo Full Body Checkup — Platinum with Smart Report</strong>
+    <span class="price">₹3,779 <span class="mrp">₹9,447</span> <span class="disc">60% off</span></span>
+  </div>
+  <div class="detail-body">
+    <div class="meta-line">
+      <span><strong>Sample:</strong> Blood + Urine</span>
+      <span><strong>Gender:</strong> Both</span>
+      <span><strong>Age:</strong> All age groups</span>
+      <span><strong>Fasting:</strong> <strong>10–12 Hr overnight fast required</strong> (water OK)</span>
+      <span><strong>Report:</strong> 10–12 hrs</span>
+    </div>
+    <p><strong>18 Included Panels (102 total parameters):</strong> CBC (30), Urine Routine (17), KFT with Electrolytes (14), LFT (11), Lipid Profile (8), HOMA Glucose (5), HbA1c (3), Urine ACR (3), eGFR (2), PPBS (1), TSH (1), Free T3 (1), Free T4 (1), CRP (1), Insulin Fasting (1), C-Peptide Fasting (1), Vitamin B12 (1), Vitamin D (1).</p>
+    <p><strong>Clinical Guide:</strong> Includes Normal / Borderline / Abnormal interpretation tables for Blood Sugar, Insulin Resistance (HOMA-IR), Thyroid, CRP, Vitamins, Kidney &amp; Electrolytes, and Lipids, plus Smart Report walkthrough.</p>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<h2><span class="num">5</span> Trust Proof, Smart Reports &amp; <em>Cart / Membership Flow</em></h2>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Accreditations &amp; Scale Metrics</div>
+    <ul>
+      <li><strong>Certifications:</strong> <strong>NABL</strong> Accredited, <strong>CAP</strong> Accredited, <strong>UKAS</strong> Quality Management.</li>
+      <li><strong>Service Metrics:</strong> <strong>98%</strong> On-time report delivery · <strong>97%</strong> Timely sample collection · <strong>99%</strong> Positive customer reviews.</li>
+      <li><strong>Network Scale:</strong> <strong>10 Million</strong> annual tests · <strong>40 Years</strong> legacy · <strong>140+</strong> labs · <strong>2,000+</strong> collection centres across <strong>80+ cities</strong>.</li>
+      <li><strong>Home Phlebotomy:</strong> Certified doorstep agents, hygiene protocols, COD &amp; digital payments, Health Credits, fast digital turnaround (10-hr / 10–12 hr / 12–24 hr).</li>
+    </ul>
+  </div>
+  <div class="card soft-blue">
+    <div class="card-title">Smart Reports &amp; Conversion UX</div>
+    <ul>
+      <li><strong>Smart Reports:</strong> Included on flagship packages (<em>Platinum</em>, <em>Xpert Annual</em>, <em>Prime Full Body</em>, <em>Fasting &amp; PP Sugar</em>, <em>Thyroid Basic</em>). Provides organ-level visual insights, longitudinal tracking, and lifestyle recommendations.</li>
+      <li><strong>Frictionless Add-to-Cart:</strong> Tapping <strong>Add</strong> works <strong>without login</strong> → turns into <code>Remove</code>, updates badge, and reveals a sticky bottom bar showing total price, MRP, % savings, <code>View Details</code>, <code>Upgrade To</code>, and <code>Go To Cart</code>.</li>
+      <li><strong>OTP Login Gate:</strong> Required only when tapping <code>Go To Cart</code>, <code>Upload and Order</code>, or <code>View Reports</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card soft-orange">
+  <div class="card-title">Circle Membership Upsell (Embedded in Lab Cart Bar)</div>
+  <p class="small" style="margin-bottom:4px;">Lab cart bar promotes: <em>"Upgrade to Circle and get 20% savings! *TCA"</em> (Circle landing page advertises up to 18% off lab packages, free online doctor consults, ₹0 delivery fee, and Health Credits).</p>
+  <table style="margin: 4px 0 0 0;">
+    <thead>
+      <tr>
+        <th>Plan Duration</th>
+        <th class="center">Selling Price</th>
+        <th class="center">MRP</th>
+        <th>Extra Perk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>3 Months</strong></td>
+        <td class="center"><strong>₹99</strong></td>
+        <td class="center">₹199</td>
+        <td>Standard Circle discounts &amp; ₹0 delivery</td>
+      </tr>
+      <tr>
+        <td><strong>6 Months</strong></td>
+        <td class="center"><strong>₹149</strong></td>
+        <td class="center">₹399</td>
+        <td>Standard Circle discounts &amp; ₹0 delivery</td>
+      </tr>
+      <tr>
+        <td><strong>12 Months</strong></td>
+        <td class="center"><strong>₹199</strong></td>
+        <td class="center">₹599</td>
+        <td>Includes <strong>Free Health Test worth ₹500</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

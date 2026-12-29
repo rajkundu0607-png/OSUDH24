@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="1024" height="1024" role="img" aria-label="Osudh24 Stacked Logo">
+  <g transform="translate(88, 44)">
+    <rect x="4" y="12" width="128" height="128" rx="34" fill="#2255a6"/>
+    <circle cx="62" cy="82" r="32" fill="none" stroke="#ffffff" stroke-width="13.5"/>
+    <line x1="62" y1="82" x2="62" y2="61" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round"/>
+    <line x1="62" y1="82" x2="80" y2="82" stroke="#86efac" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="114" cy="34" r="24" fill="#0f8d45" stroke="#ffffff" stroke-width="6"/>
+    <rect x="109.2" y="21.5" width="9.6" height="25" rx="2.8" fill="#ffffff"/>
+    <rect x="101.5" y="29.2" width="25" height="9.6" rx="2.8" fill="#ffffff"/>
+  </g>
+  <text x="160" y="246" text-anchor="middle" font-family="'Liberation Sans', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.8" fill="#12284c">Osudh<tspan fill="#0f8d45">24</tspan></text>
+  <text x="160" y="274" text-anchor="middle" font-family="'Liberation Sans', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="2.8" fill="#64748b">24×7 HEALTH &amp; PHARMACY</text>
+</svg>

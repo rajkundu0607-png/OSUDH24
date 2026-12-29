@@ -1,0 +1,11 @@
+*.keystore
+*.jks
+*.p12
+*.pem
+*.zip
+*.bak
+*.bak_*
+.env
+.env.*
+.DS_Store
+__pycache__/

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 380 245" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(190, 96)">
+            <!-- Soft circular aura tint -->
+            <circle cx="0" cy="-6" r="68" fill="#eef5fc"/>
+            <!-- Minimalist diagonal pill capsule (blue + green) -->
+            <g transform="translate(0, -14) rotate(-38)">
+              <rect x="-46" y="-21" width="92" height="42" rx="21" fill="#0f8d45"/>
+              <path d="M 0 -21 L -25 -21 A 21 21 0 0 0 -25 21 L 0 21 Z" fill="#2255a6"/>
+              <rect x="-3" y="-21" width="6" height="42" fill="#ffffff"/>
+              <!-- Minimal white plus on emerald half -->
+              <rect x="19" y="-10" width="6" height="20" rx="2" fill="#ffffff"/>
+              <rect x="12" y="-3" width="20" height="6" rx="2" fill="#ffffff"/>
+            </g>
+            <!-- Graceful minimalist sweeping palm/arc cradle beneath -->
+            <path d="M -68 30 C -50 64, -12 74, 26 65 C 50 59, 66 45, 73 29 C 60 33, 47 45, 25 49 C 7 52, -10 49, -24 44 C -10 41, 8 41, 20 39 C 1 28, -26 32, -44 39 C -55 43, -62 36, -68 30 Z" fill="#2255a6"/>
+          </g>
+          <text x="190" y="218" text-anchor="middle" font-family="'Liberation Sans', system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.6" fill="#2255a6">Osudh<tspan fill="#0f8d45">24</tspan></text>
+        </svg>
