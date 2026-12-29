@@ -169,8 +169,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        webView.clearCache(true);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
