@@ -816,6 +816,17 @@ const I18N = {
     seeAll: "View All",
     showLess: "Show Less",
     doctorsTitle: "Consult Doctors",
+    fraudBadge: "Safety Alert",
+    fraudTitle: "Stay Safe from Fraud",
+    fraudSub: "How to recognize genuine Osudh24 communications",
+    fraudP1: "Never pay COD amounts to personal QR codes, private UPI IDs, or individual bank accounts.",
+    fraudP2: "Confirm every payment link belongs to Osudh24 before sending money.",
+    fraudP3: "Osudh24 does not sell pharmacy or diagnostic lab franchises.",
+    fraudP4: "All hiring is completely free — we never ask candidates for money.",
+    fraudP5: "Stay alert against fraudulent calls, SMS messages, or anyone pretending to represent us.",
+    fraudP6: "Reach our <strong>Official WhatsApp Support</strong> to check authenticity or report suspicious activity.",
+    fraudCta: "Verify / Report",
+    fraudCall: "Call Helpline",
     trustSecure: "Secure Payment",
     trustGenuine: "100% Genuine",
     trustSupport: "24×7 Support",
@@ -974,6 +985,17 @@ const I18N = {
     seeAll: "সব দেখুন",
     showLess: "কম দেখুন",
     doctorsTitle: "ডাক্তার দেখান",
+    fraudBadge: "সুরক্ষা সতর্কতা",
+    fraudTitle: "প্রতারণা থেকে সতর্ক থাকুন",
+    fraudSub: "অফিসিয়াল Osudh24 চেনার সহজ নিয়ম",
+    fraudP1: "ব্যক্তিগত QR কোড, UPI ID বা কোনো ব্যক্তিগত ব্যাংক অ্যাকাউন্টে COD পেমেন্ট পাঠাবেন না।",
+    fraudP2: "টাকা পাঠানোর আগে নিশ্চিত করুন পেমেন্ট লিংকটি অফিসিয়াল Osudh24-এর কি না।",
+    fraudP3: "Osudh24 কোনো ফার্মেসি বা ল্যাবের ফ্র্যাঞ্চাইজি দেয় না।",
+    fraudP4: "চাকরির জন্য কোনো টাকা বা রেজিস্ট্রেশন ফি নেওয়া হয় না।",
+    fraudP5: "ভুয়ো ফোন কল, মেসেজ বা আমাদের নাম ভাঙিয়ে কথা বলা ব্যক্তিদের থেকে সতর্ক থাকুন।",
+    fraudP6: "যেকোনো সন্দেহজনক বিষয় যাচাই বা অভিযোগ জানাতে আমাদের <strong>অফিসিয়াল WhatsApp সাপোর্টে</strong> যোগাযোগ করুন।",
+    fraudCta: "যাচাই / রিপোর্ট করুন",
+    fraudCall: "হেল্পলাইনে কল",
     trustSecure: "নিরাপদ পেমেন্ট",
     trustGenuine: "১০০% আসল",
     trustSupport: "২৪×৭ সহায়তা",
@@ -3717,6 +3739,81 @@ function renderHome() {
                 <button onclick="openDoctorBooking('${d.id}')" class="px-3.5 py-2 rounded-[10px] border border-[#1e40af] text-[#1e40af] hover:bg-[#eef4fc] text-[12px] font-semibold shrink-0 cursor-pointer transition">₹${d.feeVideo}</button>
               </div>
             `).join("")}
+          </div>
+        </section>
+
+        <!-- 7b. Stay Safe from Fraud Awareness Banner (Original Osudh24 Navy & Saffron Design) -->
+        <section aria-label="Safety and fraud prevention alert">
+          <div class="relative overflow-hidden rounded-2xl border border-[#244a8c]/55 shadow-[0_10px_28px_-10px_rgba(12,34,70,0.45)] p-4 text-white"
+               style="background:linear-gradient(140deg,#0c2246 0%,#153770 58%,#1e40af 100%);">
+            <!-- Subtle decorative radial glow & concentric ring -->
+            <div aria-hidden="true" style="position:absolute;right:-36px;top:-36px;width:150px;height:150px;border-radius:999px;background:radial-gradient(circle,rgba(249,115,22,0.28) 0%,rgba(249,115,22,0) 72%);pointer-events:none;"></div>
+            <div aria-hidden="true" style="position:absolute;left:-28px;bottom:-40px;width:120px;height:120px;border-radius:999px;background:radial-gradient(circle,rgba(56,189,248,0.16) 0%,rgba(56,189,248,0) 72%);pointer-events:none;"></div>
+            <div aria-hidden="true" style="position:absolute;right:12px;top:12px;width:82px;height:82px;border-radius:999px;border:1px solid rgba(255,255,255,0.08);pointer-events:none;"></div>
+
+            <!-- Header row with Safety Alert pill, heading & custom shield graphic -->
+            <div class="relative flex items-start justify-between gap-3 mb-3.5">
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-[0.12em] bg-[#f97316]/20 border border-[#fb923c]/45 text-[#fdba74]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#f97316]"></span>
+                  ${t("fraudBadge")}
+                </span>
+                <h3 class="mt-2 text-[19px] leading-[1.15] font-bold text-white tracking-tight" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;">
+                  ${t("fraudTitle")}
+                </h3>
+                <p class="text-[11px] text-[#bfdbfe] mt-1 leading-snug">${t("fraudSub")}</p>
+              </div>
+              <!-- Original vector Shield-Check emblem -->
+              <div class="shrink-0 w-[56px] h-[56px] rounded-2xl flex items-center justify-center border border-white/15 shadow-inner"
+                   style="background:linear-gradient(155deg,rgba(255,255,255,0.16) 0%,rgba(249,115,22,0.18) 100%);">
+                <svg viewBox="0 0 48 48" class="w-10 h-10" fill="none" aria-hidden="true">
+                  <path d="M24 5L9 11.2v11.6c0 9.6 6.4 17.5 15 20.2 8.6-2.7 15-10.6 15-20.2V11.2L24 5z"
+                        fill="url(#fraudShieldGrad)" stroke="#fdba74" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M24 9.5L13 14.1v8.7c0 7.1 4.6 13.1 11 15.3 6.4-2.2 11-8.2 11-15.3v-8.7L24 9.5z"
+                        fill="rgba(12,34,70,0.45)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                  <path d="M18.2 24.4l4.1 4.1 8-8.6" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <defs>
+                    <linearGradient id="fraudShieldGrad" x1="9" y1="5" x2="39" y2="43" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#fb923c"/>
+                      <stop offset="100%" stop-color="#ea580c"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 6 Crisp Checklist Points -->
+            <ul class="relative space-y-2 mb-4">
+              ${[t("fraudP1"), t("fraudP2"), t("fraudP3"), t("fraudP4"), t("fraudP5"), t("fraudP6")].map((line, idx) => `
+                <li class="flex items-start gap-2.5 text-[11.5px] leading-[1.42] text-[#f1f5f9]">
+                  <span class="mt-[2px] w-[17px] h-[17px] rounded-full shrink-0 flex items-center justify-center ${idx === 5 ? 'bg-[#f97316] text-white' : 'bg-white/14 border border-white/20 text-[#fdba74]'}">
+                    <svg viewBox="0 0 16 16" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      ${idx === 5 ? '<path d="M3 8.2l3 3 7-7"/>' : '<path d="M8 3.5v5"/><circle cx="8" cy="11.8" r="0.6" fill="currentColor" stroke="none"/>'}
+                    </svg>
+                  </span>
+                  <span class="flex-1">${line}</span>
+                </li>
+              `).join("")}
+            </ul>
+
+            <!-- Interactive Official Support CTAs -->
+            <div class="relative flex items-center gap-2 pt-3 border-t border-white/15">
+              <a href="https://wa.me/919242427072?text=Hello%20Osudh24%2C%20I%20would%20like%20to%20verify%20a%20payment%20or%20report%20suspected%20fraud."
+                 target="_blank" rel="noopener"
+                 onclick="showToast('Opening Official WhatsApp Support...');"
+                 class="flex-1 py-2.5 px-3.5 rounded-xl text-white text-[12px] font-bold flex items-center justify-center gap-1.5 no-underline shadow-[0_6px_16px_-6px_rgba(249,115,22,0.75)] active:scale-[0.98] transition"
+                 style="background:linear-gradient(135deg,#fb923c 0%,#f97316 55%,#ea580c 100%);">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+                <span>${t("fraudCta")}</span>
+              </a>
+              <button type="button" onclick="openSplashSupport()"
+                      class="py-2.5 px-3 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-white text-[11.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition shrink-0">
+                ${iconSvg("phone","w-3.5 h-3.5")}
+                <span>${t("fraudCall")}</span>
+              </button>
+            </div>
           </div>
         </section>
 
